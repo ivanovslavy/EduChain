@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useParams, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Navbar from './components/Navbar';
+import ScrollToTop from './components/ScrollToTop';
 import SafetyBanner from './components/SafetyBanner';
 import NetworkBanner from './components/NetworkBanner';
 import Footer from './components/Footer';
@@ -48,6 +49,7 @@ function LangWrapper() {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
       <SEOHead />
+      <ScrollToTop />
       <Navbar />
       <NetworkBanner />
       <SafetyBanner />
