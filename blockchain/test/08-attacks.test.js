@@ -2,6 +2,7 @@ const { expect } = require("chai");
 const { loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 const { ethers } = require("hardhat");
 const { deployEcosystem, buyGame } = require("./helpers/fixtures");
+const { allowToken, ERC20, ERC721 } = require("./helpers/fixtures");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ADVERSARIAL SUITE — real attacker contracts vs the live contract logic.
@@ -16,6 +17,7 @@ describe("ATTACKS — reentrancy (must be DEFEATED)", () => {
     const { marketplace, owner, whitelist, bob } = await loadFixture(deployEcosystem);
     const Mock20 = await ethers.getContractFactory("MockERC20");
     const erc20 = await Mock20.deploy();
+    await allowToken(marketplace, erc20, ERC20);
     const Seller = await ethers.getContractFactory("ReentrantSeller");
     const seller = await Seller.deploy(await marketplace.getAddress());
     await whitelist.connect(owner).addToWhitelist(await seller.getAddress());
@@ -34,6 +36,7 @@ describe("ATTACKS — reentrancy (must be DEFEATED)", () => {
     const { marketplace, owner, whitelist, alice } = await loadFixture(deployEcosystem);
     const Mock20 = await ethers.getContractFactory("MockERC20");
     const erc20 = await Mock20.deploy();
+    await allowToken(marketplace, erc20, ERC20);
     await erc20.mint(alice.address, ethers.parseEther("50"));
     await erc20.connect(alice).approve(await marketplace.getAddress(), ethers.parseEther("50"));
     const price = ethers.parseEther("1");
@@ -91,6 +94,7 @@ describe("ATTACKS — griefing / DoS via rejecting receiver (fail CLOSED)", () =
     const { marketplace, owner, whitelist, bob } = await loadFixture(deployEcosystem);
     const Mock20 = await ethers.getContractFactory("MockERC20");
     const erc20 = await Mock20.deploy();
+    await allowToken(marketplace, erc20, ERC20);
     const Rej = await ethers.getContractFactory("RejectingReceiver");
     const rej = await Rej.deploy();
     await rej.setMkt(await marketplace.getAddress());
@@ -124,6 +128,8 @@ describe("ATTACKS — previously-CONFIRMED findings, now DEFEATED by the fixes",
     const { marketplace, mallory } = await loadFixture(deployEcosystem);
     const Mal = await ethers.getContractFactory("MaliciousERC721");
     const mal = await Mal.deploy();
+    // Second line of defence: even if a lying contract WERE on the allowlist, escrow verification stops it.
+    await allowToken(marketplace, mal, ERC721);
     await mal.setFakeOwner(mallory.address);       // ownerOf() lies → passes the initial check
     const price = ethers.parseEther("1");
     // transferFrom is a no-op → the NFT never lands in escrow → ownerOf != marketplace → revert.
@@ -135,6 +141,7 @@ describe("ATTACKS — previously-CONFIRMED findings, now DEFEATED by the fixes",
     const { marketplace, alice, bob, carol } = await loadFixture(deployEcosystem);
     const Fee = await ethers.getContractFactory("FeeOnTransferERC20");
     const fee = await Fee.deploy(1000); // 10% fee
+    await allowToken(marketplace, fee, ERC20);
     const mAddr = await marketplace.getAddress();
     for (const u of [alice, bob]) {
       await fee.mint(u.address, ethers.parseEther("100"));
@@ -158,6 +165,7 @@ describe("ATTACKS — previously-CONFIRMED findings, now DEFEATED by the fixes",
     const { marketplace, owner, alice } = await loadFixture(deployEcosystem);
     const Mock721 = await ethers.getContractFactory("MockERC721");
     const erc721 = await Mock721.deploy();
+    await allowToken(marketplace, erc721, ERC721);
     const mAddr = await marketplace.getAddress();
     await erc721.mint(alice.address); // token 0
 

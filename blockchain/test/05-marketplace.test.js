@@ -1,7 +1,7 @@
 const { expect } = require("chai");
 const { loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 const { ethers } = require("hardhat");
-const { deployEcosystem } = require("./helpers/fixtures");
+const { deployEcosystem, allowToken, ERC20, ERC721 } = require("./helpers/fixtures");
 
 // Happy-path + access/limit tests. Adversarial attacks live in 08-attacks.test.js.
 async function withMocks() {
@@ -10,6 +10,9 @@ async function withMocks() {
   const Mock721 = await ethers.getContractFactory("MockERC721");
   const erc20 = await Mock20.deploy();
   const erc721 = await Mock721.deploy();
+  // These mocks stand in for an already-allowed ecosystem token; the allowlist itself is tested in 11-allowlist.
+  await allowToken(base.marketplace, erc20, ERC20);
+  await allowToken(base.marketplace, erc721, ERC721);
   return { ...base, erc20, erc721 };
 }
 

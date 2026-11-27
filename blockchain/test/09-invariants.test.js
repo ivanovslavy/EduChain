@@ -2,6 +2,7 @@ const { expect } = require("chai");
 const { loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 const { ethers } = require("hardhat");
 const { deployEcosystem, buyGame } = require("./helpers/fixtures");
+const { allowToken, ERC20, ERC721 } = require("./helpers/fixtures");
 
 // Stateful invariant checks run after realistic action sequences. The Foundry
 // layer (test-forge/) fuzzes these same properties across thousands of random
@@ -34,6 +35,7 @@ describe("INVARIANTS", () => {
     const { marketplace, alice, bob } = base;
     const Mock721 = await ethers.getContractFactory("MockERC721");
     const erc721 = await Mock721.deploy();
+    await allowToken(marketplace, erc721, ERC721);
     const mAddr = await marketplace.getAddress();
     for (const u of [alice, bob]) {
       await erc721.mint(u.address);
@@ -57,6 +59,7 @@ describe("INVARIANTS", () => {
     const { marketplace, alice, bob } = base;
     const Mock20 = await ethers.getContractFactory("MockERC20");
     const erc20 = await Mock20.deploy();
+    await allowToken(marketplace, erc20, ERC20);
     const mAddr = await marketplace.getAddress();
     for (const u of [alice, bob]) {
       await erc20.mint(u.address, ethers.parseEther("100"));

@@ -170,9 +170,12 @@ async function main() {
 
   // 5. TokenMarketplace (needs whitelist)
   const TokenMarketplaceFactory = await ethers.getContractFactory("TokenMarketplace");
+  // F1 (audit 26.11.2026): only our own tokens can be listed — GameToken (ERC-20) and the two NFT collections (ERC-721).
   const marketplace = await deploy("TokenMarketplace", TokenMarketplaceFactory, [
     whitelist.address,
     deployer.address,
+    [gameToken.address],
+    [nftPredefined.address, nftCustom.address],
   ]);
 
   // 6. TrackingContract (needs whitelist + game token + both NFTs)

@@ -529,6 +529,7 @@
     "errors": {
       "buyer": "Invalid buyer address",
       "contract": "Invalid contract address",
+      "notAllowed": "Only EduChain tokens can be listed (GAME, Predefined NFTs, Custom NFTs)",
       "fields": "Fill all required fields",
       "tokenId": "Token ID required"
     },

@@ -55,7 +55,11 @@ async function deployEcosystem() {
   );
 
   const TokenMarketplace = await ethers.getContractFactory("TokenMarketplace");
-  const marketplace = await TokenMarketplace.deploy(await whitelist.getAddress(), owner.address);
+  const marketplace = await TokenMarketplace.deploy(
+    await whitelist.getAddress(), owner.address,
+    [await gameToken.getAddress()],
+    [await nftPredefined.getAddress(), await nftCustom.getAddress()]
+  );
 
   const TrackingContract = await ethers.getContractFactory("TrackingContract");
   const tracking = await TrackingContract.deploy(
@@ -90,4 +94,11 @@ async function buyGame(gameToken, user, n) {
   await gameToken.connect(user).buyTokens(n, { value: price * BigInt(n) });
 }
 
-module.exports = { deployEcosystem, buyGame, CONFIG };
+/** Helper: the marketplace owner (signer 0) puts a TEST token on the allowlist (F1). type: 0 = ERC20, 1 = ERC721. */
+const ERC20 = 0, ERC721 = 1;
+async function allowToken(marketplace, token, type) {
+  const [owner] = await ethers.getSigners();
+  await marketplace.connect(owner).setAllowedToken(await token.getAddress(), type, true);
+}
+
+module.exports = { deployEcosystem, buyGame, allowToken, ERC20, ERC721, CONFIG };

@@ -529,6 +529,7 @@
     "errors": {
       "buyer": "Dirección del comprador no válida",
       "contract": "Dirección del contrato no válida",
+      "notAllowed": "Solo se pueden publicar tokens de EduChain (GAME, NFT predefinidos, NFT personalizados)",
       "fields": "Rellena todos los campos obligatorios",
       "tokenId": "Token ID obligatorio"
     },

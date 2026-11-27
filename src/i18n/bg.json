@@ -529,6 +529,7 @@
     "errors": {
       "buyer": "Невалиден адрес на купувач",
       "contract": "Невалиден адрес на контракт",
+      "notAllowed": "Могат да се обявяват само токени на EduChain (GAME, Predefined NFT, Custom NFT)",
       "fields": "Попълни всички задължителни полета",
       "tokenId": "Изисква се Token ID"
     },

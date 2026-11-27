@@ -81,11 +81,23 @@ function MarketplaceInner() {
     createdAt: Number(raw.createdAt ?? raw[8] ?? 0),
   });
 
+  // F1 (audit 26.11.2026): only EduChain's own tokens are real. The marketplace contract (v2.1)
+  // refuses anything else; the UI ALSO hides it and never borrows a collection's artwork for a
+  // foreign contract (the old fallback showed any unknown NFT with the Custom collection's image).
+  const isOurToken = useCallback((tokenType: number, tokenContract: string): boolean => {
+    const a = (tokenContract || '').toLowerCase();
+    if (tokenType === 0) return a === addresses.gameToken.toLowerCase();
+    if (tokenType === 1) return a === addresses.gameNFTPredefined.toLowerCase() || a === addresses.gameNFTCustom.toLowerCase();
+    return false;
+  }, [addresses]);
+
   const enrichNFT = useCallback(async (l: Listing): Promise<Listing> => {
     if (l.tokenType !== 1) return l;
     try {
       const addr = l.tokenContract.toLowerCase();
       const isPredefined = addr === addresses.gameNFTPredefined.toLowerCase();
+      const isCustom = addr === addresses.gameNFTCustom.toLowerCase();
+      if (!isPredefined && !isCustom) return l; // never show our artwork for a foreign contract
       // Route tokenURI reads through publicnode — same reason the marketplace
       // read calls below do: avoids sharing Infura quota with wagmi/MetaMask.
       const nftContract = isPredefined ? publicReadContracts.gameNFTPredefined : publicReadContracts.gameNFTCustom;
@@ -144,8 +156,8 @@ function MarketplaceInner() {
         if (start >= total) break;
       }
 
-      // Enrich metadata
-      const enriched = await Promise.all(allActive.map(enrichNFT));
+      // Enrich metadata (foreign contracts are dropped — see isOurToken)
+      const enriched = await Promise.all(allActive.filter((l) => isOurToken(l.tokenType, l.tokenContract)).map(enrichNFT));
       setListings(enriched);
 
       // My listings (all IDs by seller, then filter active).
@@ -160,7 +172,7 @@ function MarketplaceInner() {
         const mineRaw = await reader.getListings(mineIds).catch((e) => { console.error('getListings failed', e); return []; });
         const mineList: Listing[] = mineRaw
           .map((raw: any, i: number) => parseListing(Number(mineIds[i]), raw))
-          .filter((l: Listing) => l.isActive);
+          .filter((l: Listing) => l.isActive && isOurToken(l.tokenType, l.tokenContract));
         const mineEnriched = await Promise.all(mineList.map(enrichNFT));
         setMine(mineEnriched);
       } else {
@@ -186,7 +198,7 @@ function MarketplaceInner() {
       console.error('Marketplace load error', e);
       setLoadError(true);
     } finally { setLoading(false); }
-  }, [account, enrichNFT]);
+  }, [account, enrichNFT, isOurToken]);
 
   useEffect(() => {
     load();
@@ -198,6 +210,10 @@ function MarketplaceInner() {
     if (!contracts.marketplace || !signer) return;
     if (!tokenContract || !price) { toast.error(t('marketplace.errors.fields', 'Fill all required fields')); return; }
     if (!isAddress(tokenContract)) { toast.error(t('marketplace.errors.contract', 'Invalid contract address')); return; }
+    if (!isOurToken(listingType === 'erc721' ? 1 : 0, tokenContract)) {
+      toast.error(t('marketplace.errors.notAllowed', 'Only EduChain tokens can be listed (GAME, Predefined NFTs, Custom NFTs)'));
+      return;
+    }
     if (allowedBuyer && !isAddress(allowedBuyer)) { toast.error(t('marketplace.errors.buyer', 'Invalid buyer address')); return; }
     setLoading(true);
     const buyer = allowedBuyer.trim() || ZeroAddress;

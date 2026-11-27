@@ -69,8 +69,11 @@ contract InvariantMarketplace is Test {
 
     function setUp() public {
         wl = new Whitelist(owner);
-        mkt = new TokenMarketplace(address(wl), owner);
         nft = new MockERC721();
+        address[] memory erc20s = new address[](0);
+        address[] memory erc721s = new address[](1);
+        erc721s[0] = address(nft);
+        mkt = new TokenMarketplace(address(wl), owner, erc20s, erc721s);
         handler = new MarketHandler(wl, mkt, nft);
         for (uint160 i = 1; i <= 4; i++) wl.addToWhitelist(address(0x2000 + i));
         mkt.setListingsPerDayLimit(1_000_000);

@@ -38,9 +38,16 @@ interface IWhitelist {
  *           - No protocol fee. Educational platform.
  *           - ERC-1155 support removed compared to v1 (no ERC-1155 contracts
  *             exist in this ecosystem; removing dead code shrinks the surface).
- *           - Metadata not snapshotted on-chain: our NFT contracts' URIs are
- *             already immutable per-token, so bait-and-switch is impossible.
- *             UI fetches `tokenURI(tokenId)` live.
+ *           - Token allowlist (v2.1, audit 26.11.2026 F1): ONLY the ecosystem's own
+ *             contracts can be listed — GameToken as ERC-20, GameNFTPredefined /
+ *             GameNFTCustom as ERC-721. Each address is allowed for exactly one
+ *             TokenType. A look-alike or lying contract cannot be listed at all,
+ *             so the escrow checks below are a second line, not the only one.
+ *             Removing a token from the allowlist stops new listings AND purchases
+ *             of it; its sellers can still cancel and get the asset back.
+ *           - Metadata is not snapshotted on-chain: the UI fetches
+ *             `tokenURI(tokenId)` live. The NFT contracts' owner can change the
+ *             base URI, so metadata is only as stable as that owner.
  */
 contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -50,7 +57,7 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     // Constants & immutables
     // ─────────────────────────────────────────────────────────────
 
-    string public constant VERSION = "2.0.0";
+    string public constant VERSION = "2.1.0";
     uint256 public constant INTERACTION_PERIOD = 1 days;
     uint256 public constant MAX_BATCH_VIEW = 500;
 
@@ -102,6 +109,10 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     /// @dev A2/A3: ERC-20 currently locked as escrow per token (actual received
     ///      amounts). Rescue may only take the surplus above this.
     mapping(address => uint256) private _escrowedERC20;
+
+    /// @dev F1: tokens that may be listed, per type. An address is allowed for at most one type.
+    mapping(address => bool) public isAllowedERC20;
+    mapping(address => bool) public isAllowedERC721;
 
     /// @dev Packed per-user rate-limit state. One slot.
     struct UserMarketInfo {
@@ -156,6 +167,7 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
         bool byOwner
     );
 
+    event AllowedTokenSet(address indexed token, TokenType indexed tokenType, bool allowed);
     event ListingsPerDayLimitChanged(uint256 oldValue, uint256 newValue);
     event PurchasesPerDayLimitChanged(uint256 oldValue, uint256 newValue);
 
@@ -185,18 +197,39 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     error AssetInActiveListing();      // A3: rescue refused — asset backs a live listing
     error NoFreeBalance();             // A3: rescue amount exceeds un-escrowed surplus
     error UnsolicitedTransfer();       // A3: direct safeTransfer into the marketplace
+    error TokenNotAllowed(address token, TokenType tokenType); // F1: not on the allowlist for this type
+    error NotAContract(address token); // F1: allowlist entry has no code
+    error TokenTypeConflict(address token); // F1: already allowed as the other type
 
     // ─────────────────────────────────────────────────────────────
     // Construction
     // ─────────────────────────────────────────────────────────────
 
-    constructor(address whitelist_, address initialOwner) Ownable(initialOwner) {
+    /**
+     * @param whitelist_      Canonical whitelist contract.
+     * @param initialOwner    Owner (configuration, allowlist, emergency cancel).
+     * @param erc20Tokens     ERC-20 contracts allowed from the start (GameToken).
+     * @param erc721Tokens    ERC-721 contracts allowed from the start (the two NFT collections).
+     */
+    constructor(
+        address whitelist_,
+        address initialOwner,
+        address[] memory erc20Tokens,
+        address[] memory erc721Tokens
+    ) Ownable(initialOwner) {
         if (whitelist_ == address(0))   revert ZeroAddress();
         if (initialOwner == address(0)) revert ZeroAddress();
 
         whitelist            = IWhitelist(whitelist_);
         listingsPerDayLimit  = 3;
         purchasesPerDayLimit = 3;
+
+        for (uint256 i = 0; i < erc20Tokens.length; ++i) {
+            _setAllowedToken(erc20Tokens[i], TokenType.ERC20, true);
+        }
+        for (uint256 i = 0; i < erc721Tokens.length; ++i) {
+            _setAllowedToken(erc721Tokens[i], TokenType.ERC721, true);
+        }
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -221,6 +254,7 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     ) external nonReentrant returns (uint256 listingId) {
         if (!whitelist.checkWhitelist(msg.sender)) revert NotWhitelisted(msg.sender);
         if (tokenContract_ == address(0)) revert ZeroAddress();
+        if (!isAllowedERC721[tokenContract_]) revert TokenNotAllowed(tokenContract_, TokenType.ERC721);
         if (price == 0) revert ZeroPrice();
 
         IERC721 nft = IERC721(tokenContract_);
@@ -285,6 +319,7 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
     ) external nonReentrant returns (uint256 listingId) {
         if (!whitelist.checkWhitelist(msg.sender)) revert NotWhitelisted(msg.sender);
         if (tokenContract_ == address(0)) revert ZeroAddress();
+        if (!isAllowedERC20[tokenContract_]) revert TokenNotAllowed(tokenContract_, TokenType.ERC20);
         if (amount == 0) revert ZeroAmount();
         if (price == 0) revert ZeroPrice();
 
@@ -369,6 +404,8 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
             revert NotAllowedBuyer(msg.sender, l.allowedBuyer);
         }
         if (msg.value < l.price) revert InsufficientPayment(msg.value, l.price);
+        // F1: a token taken off the allowlist can no longer be bought (sellers can still cancel).
+        if (!_isAllowed(l.tokenContract, l.tokenType)) revert TokenNotAllowed(l.tokenContract, l.tokenType);
 
         _applyPurchaseLimit();
 
@@ -655,6 +692,41 @@ contract TokenMarketplace is IERC721Receiver, Ownable, ReentrancyGuard {
         if (newLimit == 0) revert ZeroAmount();
         emit PurchasesPerDayLimitChanged(purchasesPerDayLimit, newLimit);
         purchasesPerDayLimit = newLimit;
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    //                OWNER: token allowlist (F1)
+    // ═════════════════════════════════════════════════════════════
+
+    /**
+     * @notice Allow or disallow a token contract for listing as `tokenType`.
+     * @dev    Allowing needs a deployed contract and an address not already allowed
+     *         as the other type. Disallowing never touches existing listings: their
+     *         sellers can still cancel; only new listings and purchases stop.
+     */
+    function setAllowedToken(address token, TokenType tokenType, bool allowed) external onlyOwner {
+        _setAllowedToken(token, tokenType, allowed);
+    }
+
+    /// @notice True if `token` may currently be listed/bought as `tokenType`.
+    function isAllowedToken(address token, TokenType tokenType) external view returns (bool) {
+        return _isAllowed(token, tokenType);
+    }
+
+    function _setAllowedToken(address token, TokenType tokenType, bool allowed) private {
+        if (token == address(0)) revert ZeroAddress();
+        if (allowed) {
+            if (token.code.length == 0) revert NotAContract(token);
+            bool other = tokenType == TokenType.ERC20 ? isAllowedERC721[token] : isAllowedERC20[token];
+            if (other) revert TokenTypeConflict(token);
+        }
+        if (tokenType == TokenType.ERC20) isAllowedERC20[token] = allowed;
+        else isAllowedERC721[token] = allowed;
+        emit AllowedTokenSet(token, tokenType, allowed);
+    }
+
+    function _isAllowed(address token, TokenType tokenType) private view returns (bool) {
+        return tokenType == TokenType.ERC20 ? isAllowedERC20[token] : isAllowedERC721[token];
     }
 
     // ═════════════════════════════════════════════════════════════
