@@ -96,7 +96,7 @@ NFT transfers, and privilege abuse by a blacklisted admin.
 | # | Severity | Finding | Fix | Verified |
 |---|----------|---------|-----|----------|
 | **H1** | 🔴 High | ~3.2k LOC of value-moving contracts with **zero tests**. | this 80-test + fuzz/invariant/live-fire suite | coverage established |
-| **A1** | 🔴 High | **Marketplace bait-and-switch** — paid for a fake ERC721 that never escrowed. | post-escrow `ownerOf == address(this)` assert on list + delivery assert on purchase | test 05/08 + live-fire DEFEATED |
+| **A1** | 🔴 High | **Marketplace bait-and-switch** — paid for a fake ERC721 that never escrowed. | post-escrow `ownerOf == address(this)` assert on list + delivery assert on purchase — ⚠ **not sufficient** (the asserts ask the attacker's own contract); since 27.11.2026 the primary control is the **token allowlist** (v2.1, §9) | test 05/08/11 + fork & live e2e |
 | **A2** | 🟠 Medium | **Fee-on-transfer drain** — recorded the requested, not the received amount. | record `balanceAfter − balanceBefore`; per-token `_escrowedERC20` accounting | test 08 + live-fire DEFEATED |
 | **A3** | 🟠 Medium | **Stuck NFT** — `onERC721Received` accepted any transfer, no rescue. | reject unsolicited safe-transfers + owner `rescueERC721/rescueERC20` (escrow-guarded) | test 05/08 |
 | **A4** | 🟠 Medium | **Blacklisted admin kept power.** | `onlyOwnerOrAdmin` now rejects a blacklisted admin | test 01/08 |
@@ -160,6 +160,9 @@ The zero-test gap (H1) is closed and all code findings are remediated and re-ver
 both locally and on-chain. Slither reports no high/real-medium issues and Mythril
 reports none. In my assessment the EduChain contracts carry no known high- or
 medium-severity vulnerabilities and are safe for their intended educational use.
+
+> ⚠ **Superseded on 2026-11-26** by an independent review (see §9): the marketplace still
+> accepted any token contract (F1, High), which this conclusion missed. Fixed in v2.1 on 2026-11-27.
 
 **Slavcho Ivanov**
 Tech Lead, GembaIT
@@ -392,3 +395,40 @@ An external audit remains scoped for any deployment beyond a testnet.
   `version is set by build process`, an unstamped distro build, so the ruleset the canary validated
   cannot be pinned to a version number. Re-run the two-direction canary after any `gitleaks`
   upgrade rather than assuming the allowlist still behaves.
+
+## 9. 2026-11-26/27 — independent review and the marketplace allowlist (v2.1)
+
+An independent, read-only review on 2026-11-26 (executed PoCs) found that the A1 fix above did not
+hold: `TokenMarketplace` accepted **any** token contract. A whitelisted student could list a
+look-alike ERC-721 (the old UI even showed it with the Custom collection's artwork for the same
+tokenId) or any ERC-20 (shown as "N GAME") and be paid for a worthless asset. The post-escrow asserts
+ask the attacker's own contract, so a contract that lies passes them (F1b).
+
+**Fix — TokenMarketplace v2.1 (`VERSION = "2.1.0"`):**
+- per-type token allowlist `isAllowedERC20` / `isAllowedERC721`, set in the constructor to GameToken
+  (ERC-20) and GameNFTPredefined + GameNFTCustom (ERC-721); an address can be allowed for one type only
+  (`TokenTypeConflict`), must be a contract (`NotAContract`);
+- `createERC721Listing` / `createERC20Listing` revert `TokenNotAllowed` for anything else;
+  `purchaseListing` also refuses a token taken off the list, while `cancelListing` and
+  `emergencyCancelListing` always return the asset;
+- owner-only `setAllowedToken`, event `AllowedTokenSet`;
+- the escrow asserts (A1) stay as a second line;
+- UI: listings of foreign contracts are not shown, foreign NFTs never borrow our artwork, and the
+  create form refuses a non-EduChain token before sending anything.
+
+**Evidence:** Hardhat 130/130 (new `test/11-allowlist.test.js`: the three F1 PoCs now revert), Foundry
+14/14, Slither unchanged, e2e on a fork of GembaChain against the real Whitelist/GameToken/NFT
+contracts (11 checks), then live on GembaChain testnet after the deploy (10 checks: real Predefined
+NFT and real GAME listed and bought, the look-alike / lying / type-confused tokens refused) and a real-
+browser check of educhain.gembait.com (the live listing shows with its own artwork; the create form
+refuses a foreign contract before any wallet call). The old marketplace had no listing ever
+(`nextListingId = 1`), so nothing had to be migrated.
+
+**Deployed 2026-11-27:** `TokenMarketplace` v2.1 `0xF446BF11aB9Fb4f717155f4dc6C3F1445F5C27c1`
+(tx `0x4b10e7ae…6094`, block 5 730 567), verified on GembaScan; replaces `0x965d745e…8972`.
+
+Other findings of that review, recorded for the owner's decision: owner powers in the NFT contracts
+(freezing transfers also freezes NFTs held in marketplace escrow; base URI is changeable), a teacher
+can whitelist unlimited addresses (faucet sybil), a blacklisted seller's old listings still sell, and
+the certificate hash recipe (server side) has no field separator or salt.
+
