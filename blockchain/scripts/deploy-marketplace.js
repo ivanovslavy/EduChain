@@ -1,6 +1,7 @@
 // Redeploy ONLY the TokenMarketplace (v2.1 — token allowlist, audit 26.11.2026 F1).
 //
 //   npx hardhat run scripts/deploy-marketplace.js --network gemba
+//   RESUME_TX=0x… npx hardhat run …   ← finish a deploy that mined but whose checks/records failed
 //
 // The marketplace is a leaf: no other contract stores its address, so the rest of the ecosystem stays.
 // It reads the live addresses from deployed/latest.json, refuses to run while the OLD marketplace still
@@ -41,9 +42,21 @@ async function main() {
 
   const args = [whitelist, deployer.address, [gameToken], [predefined, custom]];
   const F = await ethers.getContractFactory("TokenMarketplace");
-  const m = await F.deploy(...args);
-  await m.waitForDeployment();
-  const receipt = await m.deploymentTransaction().wait();
+  let m, receipt;
+  if (process.env.RESUME_TX) {
+    // A deploy that mined but whose follow-up calls failed (e.g. an RPC 503): finish it, do not deploy twice.
+    receipt = await ethers.provider.getTransactionReceipt(process.env.RESUME_TX);
+    if (!receipt || receipt.status !== 1 || !receipt.contractAddress) throw new Error("RESUME_TX is not a successful contract creation");
+    if (receipt.from.toLowerCase() !== deployer.address.toLowerCase()) throw new Error("RESUME_TX was not sent by the deployer");
+    const tx = await ethers.provider.getTransaction(process.env.RESUME_TX);
+    if (tx.data !== (await F.getDeployTransaction(...args)).data) throw new Error("RESUME_TX bytecode/args differ from this build");
+    m = F.attach(receipt.contractAddress);
+    console.log(`↻ resuming the deploy of ${receipt.contractAddress} (tx ${receipt.hash})`);
+  } else {
+    m = await F.deploy(...args);
+    await m.waitForDeployment();
+    receipt = await m.deploymentTransaction().wait();
+  }
   const address = await m.getAddress();
   console.log(`✅ TokenMarketplace v2.1 → ${address} (tx ${receipt.hash}, gas ${receipt.gasUsed})`);
 
