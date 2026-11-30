@@ -130,7 +130,7 @@ stopped and the chain is on gembascan.
 | GameNFTCustom | `0x8838300d9F56d463E90356403E1E479a6DA62cFf` |
 | TokenMarketplace | `0x965d745e3fc0a7c2c9648dDaed0eb6EF276e8972` → replaced 2026-11-27 by v2.1 `0xF446BF11aB9Fb4f717155f4dc6C3F1445F5C27c1` (§9) |
 | TrackingContract | `0x9f5349e8514726b394fDEcEf16C1E8122f909397` |
-| ETHFaucet | `0x76c46FF20A2770e564052A60dcB3990f2D8082AB` |
+| ETHFaucet | `0xd2e6d54aa0597992fb1945f7d97EFA817AB79700` |
 | CertificateRegistry | `0x88f09c990E75958A84c4920a6AA03587Aa2DBdF4` |
 
 The first seven were redeployed on the fixed code and verified on gembascan; CertificateRegistry
