@@ -624,7 +624,7 @@
   },
   "faucet": {
     "title": "GMB Faucet",
-    "subtitle": "Claim GMB every 24 hours.",
+    "subtitle": "Free GMB for whitelisted users — gas included, works with a brand-new wallet.",
     "claim": "Claim 0.05 GMB",
     "nextIn": "Next claim in",
     "balance": "Faucet balance",
@@ -642,7 +642,24 @@
     "totalReceived": "Total received",
     "youGet": "You will receive",
     "yourBalance": "Your wallet GMB",
-    "yourStats": "Your faucet activity"
+    "yourStats": "Your faucet activity",
+    "sent": "Sent {{amount}} GMB — the faucet paid the gas.",
+    "howItWorks": "You sign a free message (no gas); the faucet sends the GMB and pays the fee.",
+    "viewTx": "View transaction",
+    "err": {
+      "turnstile": "Please complete the verification first.",
+      "turnstile_failed": "Verification failed — please complete it again.",
+      "not_whitelisted": "This wallet is not on the whitelist yet — ask your teacher.",
+      "cooldown": "Already claimed — come back when the timer runs out.",
+      "daily_cap": "Today's faucet budget is used up — try again tomorrow.",
+      "faucet_empty": "The faucet is empty — ask an admin to refill it.",
+      "paused": "The faucet is paused for now.",
+      "message_expired": "The signature expired — please try again.",
+      "invalid_signature": "The signature did not match this wallet.",
+      "busy": "A claim for this wallet is already in progress.",
+      "signRejected": "You cancelled the signature.",
+      "generic": "The faucet could not send right now — please try again later."
+    }
   },
   "leaderboard": {
     "title": "Leaderboard",

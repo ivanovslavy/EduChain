@@ -60,3 +60,6 @@ build
 # holds VITE_* client identifiers that ship in the browser anyway, and a search of every commit for
 # private-key material finds none — but a map of the key locations is not something to publish.
 CODE-REVIEW-FINDINGS-*.md
+
+# faucet v3 migration record — raw tx hashes (public on GembaScan); 64-hex trips the private-key rule
+blockchain/deployed/*.local.json

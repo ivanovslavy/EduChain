@@ -32,6 +32,7 @@ const CONFIG = {
   // ETH Faucet
   faucetClaimAmount: ethers.parseEther("0.05"),
   faucetCooldown:    24n * 60n * 60n,           // 24 hours in seconds
+  faucetDailyCap:    ethers.parseEther("5"),   // v3: global budget per rolling 24h (Slavy 30.11.2026)
   faucetInitialFund: ethers.parseEther("0.1"),  // initial deposit
 
   // Verification delay (Etherscan indexing lag)
@@ -195,6 +196,7 @@ async function main() {
     deployer.address,
     CONFIG.faucetClaimAmount,
     CONFIG.faucetCooldown,
+    CONFIG.faucetDailyCap,
   ]);
 
   // ═════════════════════════════════════════════════════════════

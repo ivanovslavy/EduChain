@@ -624,7 +624,7 @@
   },
   "faucet": {
     "title": "Faucet de GMB",
-    "subtitle": "Reclama GMB cada 24 horas.",
+    "subtitle": "GMB gratis para usuarios de la lista blanca — gas incluido, funciona con una cartera nueva.",
     "claim": "Reclamar 0,05 GMB",
     "nextIn": "Próxima reclamación en",
     "balance": "Saldo del faucet",
@@ -642,7 +642,24 @@
     "totalReceived": "Total recibido",
     "youGet": "Recibirás",
     "yourBalance": "GMB en tu monedero",
-    "yourStats": "Tu actividad en el faucet"
+    "yourStats": "Tu actividad en el faucet",
+    "sent": "Enviados {{amount}} GMB — el faucet pagó el gas.",
+    "howItWorks": "Firmas un mensaje gratuito (sin gas); el faucet envía los GMB y paga la comisión.",
+    "viewTx": "Ver transacción",
+    "err": {
+      "turnstile": "Primero completa la verificación.",
+      "turnstile_failed": "La verificación falló — complétala de nuevo.",
+      "not_whitelisted": "Esta cartera aún no está en la lista blanca — pregunta a tu profesor.",
+      "cooldown": "Ya reclamaste — vuelve cuando termine el temporizador.",
+      "daily_cap": "El presupuesto diario del faucet se agotó — inténtalo mañana.",
+      "faucet_empty": "El faucet está vacío — pide a un administrador que lo recargue.",
+      "paused": "El faucet está en pausa por ahora.",
+      "message_expired": "La firma caducó — inténtalo de nuevo.",
+      "invalid_signature": "La firma no coincide con esta cartera.",
+      "busy": "Ya hay una solicitud en curso para esta cartera.",
+      "signRejected": "Cancelaste la firma.",
+      "generic": "El faucet no puede enviar ahora — inténtalo más tarde."
+    }
   },
   "leaderboard": {
     "title": "Clasificación",

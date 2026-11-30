@@ -76,11 +76,11 @@ describe("INVARIANTS", () => {
   });
 
   it("Faucet: contract balance only ever decreases by claimAmount per successful claim", async () => {
-    const { faucet, alice, bob } = await loadFixture(deployEcosystem);
+    const { faucet, alice, bob, relayer } = await loadFixture(deployEcosystem);
     const amt = await faucet.claimAmount();
     const before = await ethers.provider.getBalance(await faucet.getAddress());
-    await faucet.connect(alice).claim();
-    await faucet.connect(bob).claim();
+    await faucet.connect(relayer).claimFor(alice.address);
+    await faucet.connect(relayer).claimFor(bob.address);
     const after = await ethers.provider.getBalance(await faucet.getAddress());
     expect(before - after).to.equal(amt * 2n);
   });

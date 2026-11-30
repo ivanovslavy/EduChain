@@ -14,7 +14,7 @@ interface IMarketplace {
 }
 
 interface IFaucet {
-    function claim() external;
+    function claimFor(address user) external;
 }
 
 interface IERC20Min {
@@ -94,8 +94,9 @@ contract ReentrantBuyer {
 }
 
 /**
- * @notice Whitelisted faucet claimer that re-enters claim() on payout.
- *         Must be defeated by nonReentrant + cooldown written before the send.
+ * @notice Whitelisted faucet RECIPIENT that tries to re-enter claimFor() on payout.
+ *         v3: the relayer pays it; its nested call is defeated (not a relayer +
+ *         nonReentrant + cooldown written before the send).
  */
 contract ReentrantClaimer {
     IFaucet public immutable faucet;
@@ -107,14 +108,14 @@ contract ReentrantClaimer {
     constructor(address faucet_) { faucet = IFaucet(faucet_); }
 
     function arm() external { armed = true; }
-    function go() external { faucet.claim(); }
+    function go() external { faucet.claimFor(address(this)); }
 
     receive() external payable {
         received += msg.value;
         if (!armed) return;
         armed = false;
         reenterAttempts++;
-        try faucet.claim() { }
+        try faucet.claimFor(address(this)) { }
         catch { reenterReverted = true; }
     }
 }
@@ -137,7 +138,7 @@ contract RejectingReceiver {
         return mkt.createERC20Listing(token, amount, price, address(0));
     }
 
-    function claim() external { faucet.claim(); }
+    function claim() external { faucet.claimFor(address(this)); }
 
     // No receive()/fallback that accepts ETH → any incoming transfer reverts.
     receive() external payable { revert("no ETH"); }

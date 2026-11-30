@@ -3,6 +3,7 @@ pragma solidity 0.8.28;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 interface IWhitelist {
     function checkWhitelist(address user) external view returns (bool);
@@ -12,9 +13,16 @@ interface IWhitelist {
  * @title   ETHFaucet
  * @author  GEMBA IT — https://gembait.com
  * @notice  Rate-limited ETH dispenser for the EduChain ecosystem. Whitelisted
- *          users claim a fixed amount of ETH once per cooldown window. The
+ *          users receive a fixed amount of ETH once per cooldown window. The
  *          faucet is funded by anyone (`fundFaucet` or direct send) and only
  *          the owner can withdraw.
+ *
+ *          v3 (2026-11-30): claims go ONLY through the EduChain backend relayer
+ *          (`claimFor`). The student signs a free message, the backend checks it
+ *          plus Cloudflare Turnstile, and the relayer sends the tx and PAYS THE GAS —
+ *          so a brand-new wallet with 0 GMB can get its first GMB. The contract still
+ *          enforces whitelist + per-user cooldown on the RECIPIENT, plus a global
+ *          rolling-24h cap (`dailyCap`) that bounds a stolen relayer key. Pausable.
  *
  * @dev     Design decisions:
  *           - Immutable whitelist via minimal interface keeps the contract tiny.
@@ -29,13 +37,13 @@ interface IWhitelist {
  *             repricing and smart-contract wallets.
  *           - CEI pattern + ReentrancyGuard on every state-changing action.
  */
-contract ETHFaucet is Ownable, ReentrancyGuard {
+contract ETHFaucet is Ownable, ReentrancyGuard, Pausable {
 
     // ─────────────────────────────────────────────────────────────
     // Constants & immutables
     // ─────────────────────────────────────────────────────────────
 
-    string public constant VERSION = "2.0.0";
+    string public constant VERSION = "3.0.0";
 
     /// @notice Hard ceiling on per-claim amount; protects against owner misconfiguration.
     uint256 public constant MAX_CLAIM_AMOUNT = 1 ether;
@@ -55,6 +63,14 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
 
     /// @notice Minimum seconds between claims per user. Default 24 hours.
     uint256 public cooldown;
+
+    /// @notice Max ETH dispensed to ALL users within a rolling 24h window. Owner-adjustable.
+    uint256 public dailyCap;
+    uint256 private _windowStart;
+    uint256 private _windowDispensed;
+
+    /// @notice Backend relayers allowed to call `claimFor`.
+    mapping(address => bool) public relayers;
 
     // ─────────────────────────────────────────────────────────────
     // Per-user state (packed into one storage slot)
@@ -84,6 +100,8 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
     event ClaimAmountChanged(uint256 oldValue, uint256 newValue);
     event CooldownChanged(uint256 oldValue, uint256 newValue);
     event Withdrawn(address indexed to, uint256 amount);
+    event RelayerSet(address indexed relayer, bool allowed);
+    event DailyCapChanged(uint256 oldValue, uint256 newValue);
 
     // ─────────────────────────────────────────────────────────────
     // Custom errors
@@ -99,6 +117,9 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
     error TransferFailed();
     error NothingToWithdraw();
     error OwnershipNotRenounceable();
+    error NotRelayer();
+    error DailyCapReached(uint256 remaining);
+    error DailyCapTooLow(uint256 cap, uint256 claimAmount);
 
     // ─────────────────────────────────────────────────────────────
     // Construction
@@ -109,12 +130,14 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
      * @param initialOwner          Initial contract owner.
      * @param initialClaimAmount    ETH per claim (wei). Must be <= MAX_CLAIM_AMOUNT.
      * @param initialCooldown       Seconds between claims. Must be 1 <= x <= MAX_COOLDOWN.
+     * @param initialDailyCap       Max ETH for all users per rolling 24h. Must be >= claim amount.
      */
     constructor(
         address whitelist_,
         address initialOwner,
         uint256 initialClaimAmount,
-        uint256 initialCooldown
+        uint256 initialCooldown,
+        uint256 initialDailyCap
     ) Ownable(initialOwner) {
         if (whitelist_ == address(0))   revert ZeroAddress();
         if (initialOwner == address(0)) revert ZeroAddress();
@@ -125,9 +148,18 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
             revert CooldownOutOfRange(initialCooldown, MAX_COOLDOWN);
         }
 
+        if (initialDailyCap < initialClaimAmount) revert DailyCapTooLow(initialDailyCap, initialClaimAmount);
+
         whitelist   = IWhitelist(whitelist_);
         claimAmount = initialClaimAmount;
         cooldown    = initialCooldown;
+        dailyCap    = initialDailyCap;
+        _windowStart = block.timestamp;
+    }
+
+    modifier onlyRelayer() {
+        if (!relayers[msg.sender]) revert NotRelayer();
+        _;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -135,15 +167,18 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
     // ═════════════════════════════════════════════════════════════
 
     /**
-     * @notice Claim ETH from the faucet. Caller must be whitelisted and past
-     *         their cooldown window.
+     * @notice Send `claimAmount` to `user`. RELAYER ONLY — the backend has verified the
+     *         user's wallet signature and Turnstile; the relayer pays the gas.
+     *         `user` must be whitelisted and past their cooldown; the global daily
+     *         cap must have room. There is no self-claim path.
      */
-    function claim() external nonReentrant {
-        if (!whitelist.checkWhitelist(msg.sender)) revert NotWhitelisted(msg.sender);
+    function claimFor(address user) external onlyRelayer nonReentrant whenNotPaused {
+        if (user == address(0)) revert ZeroAddress();
+        if (!whitelist.checkWhitelist(user)) revert NotWhitelisted(user);
 
-        UserInfo memory info = _userInfo[msg.sender];
+        UserInfo memory info = _userInfo[user];
         uint256 nextAllowed = uint256(info.lastClaim) + cooldown;
-        if (block.timestamp < nextAllowed) {
+        if (info.claimCount != 0 && block.timestamp < nextAllowed) {
             revert CooldownActive(nextAllowed - block.timestamp);
         }
 
@@ -151,22 +186,40 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
         uint256 bal = address(this).balance;
         if (bal < amount) revert InsufficientFaucetBalance(amount, bal);
 
+        // Global rolling-24h budget.
+        if (block.timestamp >= _windowStart + 1 days) {
+            _windowStart = block.timestamp;
+            _windowDispensed = 0;
+        }
+        if (_windowDispensed + amount > dailyCap) revert DailyCapReached(_remainingToday());
+
         // Effects.
         bool firstEver = info.claimCount == 0;
         info.lastClaim     = uint64(block.timestamp);
         info.claimCount   += 1;
         info.totalClaimed  = uint128(uint256(info.totalClaimed) + amount);
-        _userInfo[msg.sender] = info;
+        _userInfo[user] = info;
 
+        _windowDispensed += amount;
         totalDispensed += amount;
         totalClaims    += 1;
         if (firstEver) uniqueClaimers += 1;
 
         // Interaction.
-        (bool ok, ) = msg.sender.call{value: amount}("");
+        (bool ok, ) = user.call{value: amount}("");
         if (!ok) revert TransferFailed();
 
-        emit Claimed(msg.sender, amount);
+        emit Claimed(user, amount);
+    }
+
+    /// @notice ETH still dispensable in the current 24h window.
+    function remainingToday() external view returns (uint256) {
+        return _remainingToday();
+    }
+
+    function _remainingToday() internal view returns (uint256) {
+        if (block.timestamp >= _windowStart + 1 days) return dailyCap;
+        return _windowDispensed >= dailyCap ? 0 : dailyCap - _windowDispensed;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -212,9 +265,11 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
         UserInfo memory info = _userInfo[user];
         uint256 nextAllowed = uint256(info.lastClaim) + cooldown;
         bool eligible =
+            !paused() &&
             whitelist.checkWhitelist(user) &&
-            block.timestamp >= nextAllowed &&
-            address(this).balance >= claimAmount;
+            (info.claimCount == 0 || block.timestamp >= nextAllowed) &&
+            address(this).balance >= claimAmount &&
+            _remainingToday() >= claimAmount;
 
         return UserClaimStats({
             lastClaim:              info.lastClaim,
@@ -229,13 +284,15 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
     /**
      * @notice Can the user claim right now? Returns a reason code for UI routing.
      * @return ok    True if a claim would succeed.
-     * @return code  0 ok | 1 not whitelisted | 2 cooldown active | 3 insufficient faucet balance.
+     * @return code  0 ok | 1 not whitelisted | 2 cooldown active | 3 insufficient faucet balance | 4 daily cap reached | 5 paused.
      */
     function canUserClaim(address user) external view returns (bool ok, uint256 code) {
+        if (paused()) return (false, 5);
         if (!whitelist.checkWhitelist(user)) return (false, 1);
-        uint256 nextAllowed = uint256(_userInfo[user].lastClaim) + cooldown;
-        if (block.timestamp < nextAllowed) return (false, 2);
+        UserInfo memory info = _userInfo[user];
+        if (info.claimCount != 0 && block.timestamp < uint256(info.lastClaim) + cooldown) return (false, 2);
         if (address(this).balance < claimAmount) return (false, 3);
+        if (_remainingToday() < claimAmount) return (false, 4);
         return (true, 0);
     }
 
@@ -288,8 +345,9 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
             if (!whitelist.checkWhitelist(users[i])) {
                 continue; // false, 0
             }
-            uint256 nextAllowed = uint256(_userInfo[users[i]].lastClaim) + cooldown;
-            if (block.timestamp < nextAllowed) {
+            UserInfo memory u = _userInfo[users[i]];
+            uint256 nextAllowed = uint256(u.lastClaim) + cooldown;
+            if (u.claimCount != 0 && block.timestamp < nextAllowed) {
                 secondsUntilNext[i] = nextAllowed - block.timestamp;
                 continue;
             }
@@ -308,6 +366,7 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
         if (newAmount == 0 || newAmount > MAX_CLAIM_AMOUNT) {
             revert ClaimAmountTooHigh(newAmount, MAX_CLAIM_AMOUNT);
         }
+        if (dailyCap < newAmount) revert DailyCapTooLow(dailyCap, newAmount);
         emit ClaimAmountChanged(claimAmount, newAmount);
         claimAmount = newAmount;
     }
@@ -319,6 +378,22 @@ contract ETHFaucet is Ownable, ReentrancyGuard {
         emit CooldownChanged(cooldown, newCooldown);
         cooldown = newCooldown;
     }
+
+    /// @notice Global budget per rolling 24h (all users). Must stay >= claimAmount.
+    function setDailyCap(uint256 newCap) external onlyOwner {
+        if (newCap < claimAmount) revert DailyCapTooLow(newCap, claimAmount);
+        emit DailyCapChanged(dailyCap, newCap);
+        dailyCap = newCap;
+    }
+
+    function setRelayer(address relayer, bool allowed) external onlyOwner {
+        if (relayer == address(0)) revert ZeroAddress();
+        relayers[relayer] = allowed;
+        emit RelayerSet(relayer, allowed);
+    }
+
+    function pause() external onlyOwner { _pause(); }
+    function unpause() external onlyOwner { _unpause(); }
 
     // ═════════════════════════════════════════════════════════════
     //                       OWNER: funds

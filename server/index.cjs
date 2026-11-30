@@ -26,7 +26,7 @@ const RATE_LIMIT_MAX = parseInt(process.env.CONTACT_RATE_LIMIT || '3', 10);
 
 const smallJson = express.json({ limit: '50kb' });
 app.use((req, res, next) => (
-  req.path.startsWith('/api/ipfs/') || req.path.startsWith('/api/certificates/')
+  req.path.startsWith('/api/ipfs/') || req.path.startsWith('/api/certificates/') || req.path.startsWith('/api/faucet/')
     ? next()
     : smallJson(req, res, next)));
 
@@ -350,6 +350,18 @@ app.use('/api/certificates', require('./certificates/index.cjs').createRouter({
   verifyTurnstile,
   transporter,
   mailFrom: `"${SMTP_FROM_NAME}" <${SMTP_USER}>`,
+  log: (...a) => console.log(...a),
+}));
+
+// ── Faucet relayer (2026-11-30) ──────────────────────────────────────────────────────────────────────
+// ETHFaucet v3 accepts claims only from this relayer (it pays the gas). See server/faucet/index.cjs.
+app.use('/api/faucet', require('./faucet/index.cjs').createRouter({
+  verifyTurnstile,
+  faucetAddress: process.env.EDU_FAUCET_ADDRESS,
+  relayerPk: process.env.EDU_FAUCET_RELAYER_PK,
+  rpcUrls: (process.env.EDU_FAUCET_RPC_URLS || 'https://rpc2.gembascan.io,https://rpc3.gembascan.io,https://rpc1.gembascan.io')
+    .split(',').map((x) => x.trim()).filter(Boolean),
+  chainId: CHAIN_ID,
   log: (...a) => console.log(...a),
 }));
 

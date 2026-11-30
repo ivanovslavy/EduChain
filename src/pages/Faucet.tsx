@@ -9,17 +9,24 @@ import { useWeb3 } from '../context/Web3Context';
 import { publicReadProvider } from '../lib/publicReader';
 import PageGate from '../components/PageGate';
 import LoadError from '../components/LoadError';
-import { useTxToast } from '../hooks/useTxToast';
 import { fmtEth, formatCountdown } from '../lib/format';
+import { Turnstile } from '@marsidev/react-turnstile';
+import { useTheme } from '../context/ThemeContext';
+import { explorerTx } from '../config/explorer';
+
+const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
 
 function FaucetInner() {
   const { t } = useTranslation();
-  const { account, contracts, withSigner } = useWeb3();
+  const { account, contracts, signer } = useWeb3();
+  const { dark } = useTheme();
+  const [tsToken, setTsToken] = useState<string | null>(null);
+  const [tsKey, setTsKey] = useState(0); // remount = fresh Turnstile token after every attempt
+  const [result, setResult] = useState<{ ok: boolean; text: string; tx?: string } | null>(null);
   // Balance reads go through the publicnode-backed provider (not the
   // Infura-backed wagmi publicClient) — keeps `eth_getBalance` off the
   // quota that MetaMask transactions also consume.
   const provider = publicReadProvider;
-  const { execute } = useTxToast();
 
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -93,18 +100,34 @@ function FaucetInner() {
 
   const isFaucetEmpty = faucetStats.balance < nextAmount && nextAmount > 0n;
 
+  // v3 (2026-11-30): the student signs a free message; the EduChain backend checks it + Turnstile and its
+  // relayer sends the claim, PAYING THE GAS — so a brand-new wallet with 0 GMB works too.
   const claim = async () => {
-    if (!contracts.ethFaucet) return;
-    setLoading(true);
-    const receipt = await execute(
-      () => withSigner(contracts.ethFaucet)!.claim(),
-      {
-        pending: t('tx.pending.claim_faucet', 'Claiming GMB...'),
-        success: t('tx.success.claim_faucet', 'GMB claimed'),
-        errorPrefix: t('tx.error.prefix', 'Transaction failed'),
+    if (!account || !signer) return;
+    if (!tsToken) { setResult({ ok: false, text: t('faucet.err.turnstile', 'Please complete the verification first.') }); return; }
+    setLoading(true); setResult(null);
+    try {
+      const m = await fetch(`/api/faucet/message?address=${account}`);
+      const mj = await m.json();
+      if (!m.ok) throw new Error(mj.error || 'message_failed');
+      const signature = await signer.signMessage(mj.message);
+      const r = await fetch('/api/faucet/claim', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: account, signature, turnstileToken: tsToken }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        setResult({ ok: true, text: t('faucet.sent', { amount: j.amount ?? '', defaultValue: 'Sent {{amount}} GMB — the faucet paid the gas.' }), tx: j.tx });
+        await loadAll();
+      } else {
+        const code = String(j.error || 'chain_error');
+        setResult({ ok: false, text: t(`faucet.err.${code}`, t('faucet.err.generic', 'The faucet could not send right now — please try again later.')) });
       }
-    );
-    if (receipt) await loadAll();
+    } catch (e: unknown) {
+      const rejected = /reject|denied|4001/i.test(String((e as { message?: string })?.message || e));
+      setResult({ ok: false, text: rejected ? t('faucet.err.signRejected', 'You cancelled the signature.') : t('faucet.err.generic', 'The faucet could not send right now — please try again later.') });
+    }
+    setTsToken(null); setTsKey((k) => k + 1);
     setLoading(false);
   };
 
@@ -118,6 +141,12 @@ function FaucetInner() {
       </header>
 
       {loadError && <LoadError onRetry={loadAll} />}
+      {result && (
+        <div className="card mb-4 text-sm" style={{ color: result.ok ? '#16A34A' : '#ef4444' }}>
+          {result.text}{' '}
+          {result.tx && <a href={explorerTx(result.tx)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{t('faucet.viewTx', 'View transaction')}</a>}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="card">
@@ -137,6 +166,12 @@ function FaucetInner() {
                 {t('faucet.depleted', 'Faucet depleted — ask admin to refill.')}
               </div>
             ) : (canClaim || secondsUntilNext === 0) ? (
+              <>
+              <div className="flex justify-center mb-3">
+                {TURNSTILE_KEY ? (
+                  <Turnstile key={tsKey} siteKey={TURNSTILE_KEY} onSuccess={setTsToken} onError={() => setTsToken(null)} onExpire={() => setTsToken(null)} options={{ theme: dark ? 'dark' : 'light', action: 'faucet' }} />
+                ) : null}
+              </div>
               <button
                 type="button"
                 className="btn-flat primary w-full justify-center"
@@ -147,6 +182,8 @@ function FaucetInner() {
                 <ArrowDownTrayIcon className="w-4 h-4" />
                 {loading ? t('faucet.claiming', 'Claiming…') : t('faucet.claim', 'Claim GMB now')}
               </button>
+              <p className="text-xs mt-2 text-center" style={{ color: 'var(--text-tertiary)' }}>{t('faucet.howItWorks', 'You sign a free message (no gas); the faucet sends the GMB and pays the fee.')}</p>
+              </>
             ) : (
               <div
                 className="rounded-lg p-3 text-sm flex items-center gap-2"

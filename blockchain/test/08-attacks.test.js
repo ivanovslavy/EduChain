@@ -52,12 +52,12 @@ describe("ATTACKS — reentrancy (must be DEFEATED)", () => {
   });
 
   it("reentrant FAUCET claimer gets exactly one claimAmount", async () => {
-    const { faucet, owner, whitelist } = await loadFixture(deployEcosystem);
+    const { faucet, owner, whitelist, relayer } = await loadFixture(deployEcosystem);
     const Claimer = await ethers.getContractFactory("ReentrantClaimer");
     const claimer = await Claimer.deploy(await faucet.getAddress());
     await whitelist.connect(owner).addToWhitelist(await claimer.getAddress());
     await claimer.arm();
-    await claimer.go();
+    await faucet.connect(relayer).claimFor(await claimer.getAddress()); // v3: relayer pays it
     expect(await claimer.reenterAttempts()).to.equal(1n);
     expect(await claimer.reenterReverted()).to.equal(true);
     expect(await claimer.received()).to.equal(await faucet.claimAmount()); // exactly one
@@ -82,12 +82,13 @@ describe("ATTACKS — reentrancy (must be DEFEATED)", () => {
 
 describe("ATTACKS — griefing / DoS via rejecting receiver (fail CLOSED)", () => {
   it("faucet claim by a contract that rejects ETH reverts (no silent loss)", async () => {
-    const { faucet, owner, whitelist } = await loadFixture(deployEcosystem);
+    const { faucet, owner, whitelist, relayer } = await loadFixture(deployEcosystem);
     const Rej = await ethers.getContractFactory("RejectingReceiver");
     const rej = await Rej.deploy();
     await rej.setFaucet(await faucet.getAddress());
     await whitelist.connect(owner).addToWhitelist(await rej.getAddress());
-    await expect(rej.claim()).to.be.revertedWithCustomError(faucet, "TransferFailed");
+    await expect(faucet.connect(relayer).claimFor(await rej.getAddress())).to.be.revertedWithCustomError(faucet, "TransferFailed");
+    await expect(rej.claim()).to.be.revertedWithCustomError(faucet, "NotRelayer"); // and no self-claim path
   });
 
   it("marketplace payout to a rejecting seller reverts the purchase (asset stays escrowed)", async () => {
@@ -110,8 +111,9 @@ describe("ATTACKS — griefing / DoS via rejecting receiver (fail CLOSED)", () =
 
 describe("ATTACKS — outsider (NOT whitelisted) is locked out everywhere", () => {
   it("every value path rejects a non-whitelisted caller", async () => {
-    const { marketplace, faucet, gameToken, nftCustom, nftPredefined, outsider } = await loadFixture(deployEcosystem);
-    await expect(faucet.connect(outsider).claim()).to.be.revertedWithCustomError(faucet, "NotWhitelisted");
+    const { marketplace, faucet, gameToken, nftCustom, nftPredefined, outsider, relayer } = await loadFixture(deployEcosystem);
+    await expect(faucet.connect(relayer).claimFor(outsider.address)).to.be.revertedWithCustomError(faucet, "NotWhitelisted");
+    await expect(faucet.connect(outsider).claimFor(outsider.address)).to.be.revertedWithCustomError(faucet, "NotRelayer");
     await expect(gameToken.connect(outsider).buyTokens(1, { value: await gameToken.tokenPrice() }))
       .to.be.revertedWithCustomError(gameToken, "NotWhitelisted");
     await expect(nftPredefined.connect(outsider).mint(outsider.address, 1, { value: await nftPredefined.mintPrice() }))

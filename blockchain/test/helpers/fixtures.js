@@ -22,6 +22,7 @@ const CONFIG = {
   faucetClaimAmount: ethers.parseEther("0.05"),
   faucetCooldown: 24n * 60n * 60n,
   faucetInitialFund: ethers.parseEther("0.1"),
+  faucetDailyCap: ethers.parseEther("5"),
 };
 
 /**
@@ -31,7 +32,7 @@ const CONFIG = {
  * outsider (NOT whitelisted).
  */
 async function deployEcosystem() {
-  const [owner, admin, alice, bob, carol, mallory, outsider] = await ethers.getSigners();
+  const [owner, admin, alice, bob, carol, mallory, outsider, relayer] = await ethers.getSigners();
 
   const Whitelist = await ethers.getContractFactory("Whitelist");
   const whitelist = await Whitelist.deploy(owner.address);
@@ -69,8 +70,9 @@ async function deployEcosystem() {
 
   const ETHFaucet = await ethers.getContractFactory("ETHFaucet");
   const faucet = await ETHFaucet.deploy(
-    await whitelist.getAddress(), owner.address, CONFIG.faucetClaimAmount, CONFIG.faucetCooldown
+    await whitelist.getAddress(), owner.address, CONFIG.faucetClaimAmount, CONFIG.faucetCooldown, CONFIG.faucetDailyCap
   );
+  await faucet.connect(owner).setRelayer(relayer.address, true); // v3: only the backend relayer claims
 
   // Post-deploy wiring (exactly as deploy.js).
   await nftCustom.connect(owner).setPaymentToken(await gameToken.getAddress());
@@ -83,7 +85,7 @@ async function deployEcosystem() {
   ]);
 
   return {
-    CONFIG, whitelist, gameToken, nftPredefined, nftCustom, marketplace, tracking, faucet,
+    CONFIG, whitelist, gameToken, nftPredefined, nftCustom, marketplace, tracking, faucet, relayer,
     owner, admin, alice, bob, carol, mallory, outsider,
   };
 }
