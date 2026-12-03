@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Interface } from 'ethers';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -6,6 +7,9 @@ import {
 } from '@heroicons/react/24/outline';
 import { useWeb3 } from '../context/Web3Context';
 import PageGate from '../components/PageGate';
+import LoadError from '../components/LoadError';
+import { ethCall, rpcBatch } from '../lib/batchRpc';
+import TrackingContractABI from '../contracts/abis/TrackingContract.json';
 import { fmtPoints, fmtEth, parseTier, shorten } from '../lib/format';
 import { LeaderboardIcon, Medal } from '../components/icons';
 
@@ -35,17 +39,34 @@ function parseEntry(e: any, rank: number): Row {
   };
 }
 
+const TRACKING = new Interface((TrackingContractABI as any).abi);
+
+async function readTracking(address: string, fn: string, args: unknown[]): Promise<any> {
+  const [data] = await rpcBatch([ethCall(address, TRACKING.encodeFunctionData(fn, args))]);
+  if (!data || data === '0x') throw new Error(`${fn}: no answer`);
+  return TRACKING.decodeFunctionResult(fn, data);
+}
+
+// The last list that loaded, kept across unmounts (navigation, wallet reconnects). A failed refresh
+// shows a banner above it and never replaces it with an empty one.
+let lastRanked: Row[] = [];
+
 function LeaderboardInner() {
   const { t } = useTranslation();
   const { lang = 'en' } = useParams();
-  const { account, contracts } = useWeb3();
-  const [rows, setRows] = useState<Row[]>([]);
+  const { account, addresses } = useWeb3();
+  const [ranked, setRanked] = useState<Row[]>(lastRanked);
+  const rows = ranked.slice(0, 10);
   const [loading, setLoading] = useState(false);
-  const [myRank, setMyRank] = useState<number | null>(null);
-  const [myEntry, setMyEntry] = useState<Row | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const loadId = useRef(0); // last-started-wins
+  const [unranked, setUnranked] = useState<Row | null>(null); // my entry when I am not in the list
+  const mine = ranked.find((r) => r.address.toLowerCase() === account?.toLowerCase());
+  const myRank = mine?.rank ?? null;
+  const myEntry = mine ?? (unranked?.address.toLowerCase() === account?.toLowerCase() ? unranked : null);
 
   const load = useCallback(async () => {
-    if (!contracts.trackingContract) return;
+    const myId = ++loadId.current;
     setLoading(true);
     try {
       const all: Row[] = [];
@@ -53,8 +74,8 @@ function LeaderboardInner() {
       let total = 0;
       const PAGE = 100;
       do {
-        const res = await contracts.trackingContract.getLeaderboardPaginated(start, PAGE);
-        const entries: any[] = Array.isArray(res[0]) ? res[0] : [];
+        const res = await readTracking(addresses.trackingContract, 'getLeaderboardPaginated', [start, PAGE]);
+        const entries: any[] = Array.from(res[0] as any);
         total = Number(res[1] ?? entries.length);
         for (const e of entries) all.push(parseEntry(e, 0));
         start += entries.length;
@@ -66,29 +87,24 @@ function LeaderboardInner() {
         if (b.points < a.points) return -1;
         return 0;
       });
-      const ranked: Row[] = all.map((r, i) => ({ ...r, rank: i + 1 }));
-      const top10 = ranked.slice(0, 10);
-      setRows(top10);
-
-      if (account) {
-        const me = ranked.find((r) => r.address.toLowerCase() === account.toLowerCase());
-        if (me) {
-          setMyRank(me.rank);
-          setMyEntry(me);
-        } else {
-          setMyRank(null);
-          try {
-            const raw = await contracts.trackingContract.getUserEntry(account);
-            setMyEntry(parseEntry(raw, 0));
-          } catch { setMyEntry(null); }
-        }
+      const next: Row[] = all.map((r, i) => ({ ...r, rank: i + 1 }));
+      let own: Row | null = null;
+      if (account && !next.some((r) => r.address.toLowerCase() === account.toLowerCase())) {
+        own = await readTracking(addresses.trackingContract, 'getUserEntry', [account])
+          .then((raw) => parseEntry(raw[0], 0)).catch(() => null);
       }
+      if (myId !== loadId.current) return;
+      lastRanked = next;
+      setRanked(next);
+      setUnranked(own);
+      setLoadError(false);
     } catch (e) {
       console.error('Leaderboard load error', e);
+      if (myId === loadId.current) setLoadError(true);
     } finally {
-      setLoading(false);
+      if (myId === loadId.current) setLoading(false);
     }
-  }, [contracts.trackingContract, account]);
+  }, [addresses, account]);
 
   useEffect(() => {
     load();
@@ -108,6 +124,8 @@ function LeaderboardInner() {
         </h1>
         <p style={{ color: 'var(--text-secondary)' }}>{t('leaderboard.subtitle', 'Top 10 players, live from on-chain points.')}</p>
       </header>
+
+      {loadError && <LoadError onRetry={load} />}
 
       <section className="card mb-6 flex flex-wrap items-center gap-4 justify-between">
         <div className="flex items-center gap-3">

@@ -1,10 +1,10 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ZeroAddress } from 'ethers';
+import { Interface } from 'ethers';
 import { PhotoIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/solid';
 import { useWeb3 } from '../context/Web3Context';
-import { useEthersProvider } from '../lib/ethersAdapter';
+import { BATCH, ethCall, rpcBatch } from '../lib/batchRpc';
 import { fmtEth, fmtAmount, shorten } from '../lib/format';
 import { EXPLORER_URL, ipfsUrl } from '../config/explorer';
 import PageGate from '../components/PageGate';
@@ -43,19 +43,77 @@ function ipfsToHttp(uri: string) {
   return uri;
 }
 
+const METADATA_ATTEMPTS = 3;
+const METADATA_PARALLEL = 6;
+
 async function fetchMetadata(uri: string): Promise<NFT['metadata']> {
-  try {
-    const url = ipfsToHttp(uri);
-    const res = await fetch(url);
-    if (!res.ok) return undefined;
-    return await res.json();
-  } catch { return undefined; }
+  for (let i = 0; i < METADATA_ATTEMPTS; i++) {
+    try {
+      const res = await fetch(ipfsToHttp(uri), { signal: AbortSignal.timeout(10_000) });
+      if (res.ok) return await res.json();
+    } catch { /* retried below */ }
+    if (i < METADATA_ATTEMPTS - 1) await new Promise((r) => setTimeout(r, 400 * 2 ** i));
+  }
+  return undefined;
+}
+
+const NFT_ABI = new Interface([
+  'function balanceOf(address) view returns (uint256)',
+  'function nextTokenId() view returns (uint256)',
+  'function ownerOf(uint256) view returns (address)',
+  'function tokenURI(uint256) view returns (string)',
+]);
+const enc = (fn: string, args: unknown[] = []) => NFT_ABI.encodeFunctionData(fn, args);
+const decUint = (data: string | null, fn: string): bigint => {
+  if (!data || data === '0x') throw new Error(`${fn}: no answer`);
+  return BigInt(NFT_ABI.decodeFunctionResult(fn, data)[0]);
+};
+
+/**
+ * Every NFT of `account` in one collection, or an exception — never a silently shorter list.
+ * The contracts are not enumerable and event history is pruned, so ids are checked with `ownerOf`
+ * from the newest down, `BATCH` per request, until `balanceOf` is accounted for.
+ */
+async function readOwned(kind: NFTKind, address: string, account: string): Promise<NFT[]> {
+  const [bal, next] = await rpcBatch([ethCall(address, enc('balanceOf', [account])), ethCall(address, enc('nextTokenId'))]);
+  const want = Number(decUint(bal, 'balanceOf'));
+  if (want === 0) return [];
+  const me = account.toLowerCase();
+  const ids: number[] = [];
+  for (let hi = Number(decUint(next, 'nextTokenId')); hi >= 0 && ids.length < want; hi -= BATCH) {
+    const range = Array.from({ length: Math.min(BATCH, hi + 1) }, (_, i) => hi - i);
+    const owners = await rpcBatch(range.map((id) => ethCall(address, enc('ownerOf', [id]))));
+    owners.forEach((o, i) => {
+      if (o && o !== '0x' && String(NFT_ABI.decodeFunctionResult('ownerOf', o)[0]).toLowerCase() === me) ids.push(range[i]);
+    });
+  }
+  if (ids.length < want) throw new Error(`${kind}: found ${ids.length} of ${want}`);
+  ids.sort((a, b) => a - b);
+
+  const uris = await rpcBatch(ids.map((id) => ethCall(address, enc('tokenURI', [id]))));
+  const out: NFT[] = ids.map((tokenId, i) => {
+    const uri = uris[i] && uris[i] !== '0x' ? String(NFT_ABI.decodeFunctionResult('tokenURI', uris[i])[0]) : undefined;
+    return { kind, tokenId, tokenURI: uri, metadataUrl: uri ? ipfsToHttp(uri) : undefined };
+  });
+  return out;
+}
+
+/** Fills in metadata with a few requests at a time; resolves to how many could not be read. */
+async function fillMetadata(items: NFT[]): Promise<number> {
+  let next = 0, failed = 0;
+  await Promise.all(Array.from({ length: METADATA_PARALLEL }, async () => {
+    while (next < items.length) {
+      const n = items[next++];
+      if (n.tokenURI) n.metadata = await fetchMetadata(n.tokenURI);
+      if (!n.metadata) failed++;
+    }
+  }));
+  return failed;
 }
 
 function GalleryInner() {
   const { t } = useTranslation();
-  const { account, contracts, addresses } = useWeb3();
-  const provider = useEthersProvider();
+  const { account, addresses } = useWeb3();
   const [tab, setTab] = useState<'predefined' | 'custom' | 'tokens'>('predefined');
   const [predefined, setPredefined] = useState<NFT[]>([]);
   const [custom, setCustom] = useState<NFT[]>([]);
@@ -63,62 +121,40 @@ function GalleryInner() {
   const [ethBalanceRaw, setEthBalanceRaw] = useState<bigint>(0n);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [missingMeta, setMissingMeta] = useState(0);
+  const loadId = useRef(0); // last-started-wins: an older load never overwrites a newer one
   const [open, setOpen] = useState<NFT | null>(null);
 
-  const enumerateNFTs = useCallback(async (kind: NFTKind) => {
-    const c = kind === 'predefined' ? contracts.gameNFTPredefined : contracts.gameNFTCustom;
-    if (!c || !account) return [] as NFT[];
-
-    // Scan owned tokens by ownerOf over the minted range (ERC721A => contiguous ids).
-    // This does NOT use historical Transfer logs (eth_getLogs from block 0), which return
-    // nothing on pruned RPC nodes — that was the bug that made the gallery read 0 NFTs while
-    // the balance was non-zero. ownerOf is a current-state call that works on any node.
-    let total = 0;
-    try { total = Number(await c.totalSupply()); } catch { total = 0; }
-    if (!total) return [] as NFT[];
-    const SCAN_CAP = 2000;
-    const upper = Math.min(total, SCAN_CAP);
-
-    const out: NFT[] = [];
-    await Promise.all(
-      Array.from({ length: upper + 1 }, (_, i) => BigInt(i)).map(async (id) => {
-        try {
-          const owner: string = await c.ownerOf(id);
-          if (!owner || owner === ZeroAddress) return;
-          if (owner.toLowerCase() !== account.toLowerCase()) return;
-          const uri: string | undefined = await c.tokenURI(id).catch(() => undefined);
-          const metadataUrl = uri ? ipfsToHttp(uri) : undefined;
-          const meta = uri ? await fetchMetadata(uri) : undefined;
-          out.push({ kind, tokenId: Number(id), tokenURI: uri, metadataUrl, metadata: meta });
-        } catch { /* non-existent / burned id */ }
-      })
-    );
-    out.sort((a, b) => a.tokenId - b.tokenId);
-    return out;
-  }, [contracts, account]);
-
   const load = useCallback(async () => {
-    if (!account || !contracts.gameToken) return;
+    const myId = ++loadId.current;
+    if (!account) return;
+    const current = () => myId === loadId.current;
     setLoading(true);
     try {
-      // M6: balanceOf is the canary — left UNguarded so a real RPC failure rejects
-      // here and is surfaced, instead of silently reading 0 NFTs / 0 balance.
-      const [bal, eth, p, c] = await Promise.all([
-        contracts.gameToken.balanceOf(account),
-        provider ? provider.getBalance(account).catch(() => 0n) : Promise.resolve(0n),
-        enumerateNFTs('predefined'),
-        enumerateNFTs('custom'),
+      const [bal, gmb] = await rpcBatch([
+        ethCall(addresses.gameToken, enc('balanceOf', [account])),
+        { method: 'eth_getBalance', params: [account, 'latest'] },
       ]);
-      setTokenBalanceRaw(BigInt(bal));
-      setEthBalanceRaw(BigInt(eth));
-      setPredefined(p);
-      setCustom(c);
+      const pre = await readOwned('predefined', addresses.gameNFTPredefined, account);
+      const cus = await readOwned('custom', addresses.gameNFTCustom, account);
+      const missing = await fillMetadata([...pre, ...cus]);
+      if (!current()) return;
+      setTokenBalanceRaw(decUint(bal, 'balanceOf'));
+      setEthBalanceRaw(BigInt(gmb));
+      setPredefined(pre);
+      setCustom(cus);
+      setMissingMeta(missing);
       setLoadError(false);
     } catch (e) {
       console.error('Gallery load error', e);
-      setLoadError(true);
-    } finally { setLoading(false); }
-  }, [account, contracts.gameToken, enumerateNFTs, provider]);
+      if (current()) setLoadError(true); // what is on screen stays; the banner offers a retry
+    } finally { if (current()) setLoading(false); }
+  }, [account, addresses]);
+
+  // Another wallet must not see the previous one's NFTs while (or if) its own do not load.
+  useEffect(() => {
+    setPredefined([]); setCustom([]); setTokenBalanceRaw(0n); setEthBalanceRaw(0n); setMissingMeta(0); setOpen(null);
+  }, [account]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -135,6 +171,12 @@ function GalleryInner() {
       </header>
 
       {loadError && <LoadError onRetry={load} />}
+      {!loadError && missingMeta > 0 && (
+        <LoadError
+          onRetry={load}
+          message={t('gallery.metaError', { count: missingMeta, defaultValue: 'The image or details of some NFTs could not be loaded ({{count}}). The NFTs themselves are safe on the blockchain.' })}
+        />
+      )}
 
       <section className="card mb-4" style={{ background: 'linear-gradient(135deg, rgba(29,158,117,0.08), rgba(239,159,39,0.04))' }}>
         <div className="text-xs uppercase tracking-wider mb-3" style={{ color: 'var(--text-tertiary)' }}>

@@ -466,6 +466,7 @@
     }
   },
   "gallery": {
+    "metaError": "No se pudo cargar la imagen o los datos de algunos NFT ({{count}}). Los NFT están a salvo en la blockchain.",
     "title": "Mi galería",
     "subtitle": "Tus tokens y NFT.",
     "tokens": "Tokens GAME",

@@ -466,6 +466,7 @@
     }
   },
   "gallery": {
+    "metaError": "The image or details of some NFTs could not be loaded ({{count}}). The NFTs themselves are safe on the blockchain.",
     "title": "My Gallery",
     "subtitle": "Your tokens and NFTs.",
     "tokens": "GAME tokens",

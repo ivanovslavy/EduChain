@@ -28,6 +28,7 @@ const ERRORS = new ethers.Interface([
   "error EnforcedPause()", "error TransferFailed()",
 ]);
 const CODE = { 1: "not_whitelisted", 2: "cooldown", 3: "faucet_empty", 4: "daily_cap", 5: "paused" };
+const NONCE_RETRY_MS = 1500; // about one block
 const NONCE_TTL_MS = 5 * 60 * 1000;
 
 function message(address, nonce, expiresAt) {
@@ -52,7 +53,6 @@ function createRouter({ verifyTurnstile, faucetAddress, relayerPk, rpcUrls, chai
   const nonces = new Map(); // address(lower) -> { nonce, exp }
   const inFlight = new Set();
   let queue = Promise.resolve();
-  let nextNonce = null;
 
   setInterval(() => { const t = now(); for (const [k, v] of nonces) if (v.exp < t) nonces.delete(k); }, 60_000).unref();
 
@@ -64,6 +64,8 @@ function createRouter({ verifyTurnstile, faucetAddress, relayerPk, rpcUrls, chai
     }
     throw last;
   }
+  const nonceCollision = (e) => e?.code === "NONCE_EXPIRED" || e?.code === "REPLACEMENT_UNDERPRICED"
+    || /nonce too low|invalid nonce|invalid sequence|replacement transaction underpriced/i.test(`${e?.message} ${e?.info?.error?.message || ""}`);
   const reason = (e) => {
     const data = e?.data || e?.info?.error?.data || e?.error?.data;
     try { return ERRORS.parseError(data)?.name || null; } catch { return null; }
@@ -126,14 +128,22 @@ function createRouter({ verifyTurnstile, faucetAddress, relayerPk, rpcUrls, chai
           return { p, est: await f.claimFor.estimateGas(to) };
         });
         const f = new ethers.Contract(faucetAddress, FAUCET_ABI, relayer.connect(p));
-        try {
-          if (nextNonce === null) nextNonce = await p.getTransactionCount(relayer.address, "pending");
-          const tx = await f.claimFor(to, { gasLimit: est * 2n > 150_000n ? est * 2n : 150_000n, nonce: nextNonce });
-          nextNonce++;
-          const rc = await tx.wait(1, 60_000);
-          if (!rc || rc.status !== 1) throw new Error("claim tx failed");
-          return tx.hash;
-        } catch (e) { nextNonce = null; throw e; }
+        // The nonce comes from the chain for every claim: a remembered one goes stale as soon as
+        // anything else sends from the relayer wallet. A collision in between means our transaction
+        // was NOT accepted, so it is safe to read the nonce again and resend once.
+        const send = async () => f.claimFor(to, {
+          gasLimit: est * 2n > 150_000n ? est * 2n : 150_000n,
+          nonce: await p.getTransactionCount(relayer.address, "pending"),
+        });
+        const tx = await send().catch(async (e) => {
+          if (!nonceCollision(e)) throw e;
+          log(`[faucet] ${to} nonce collision, retrying once`);
+          await new Promise((r) => setTimeout(r, NONCE_RETRY_MS));
+          return send();
+        });
+        const rc = await tx.wait(1, 60_000);
+        if (!rc || rc.status !== 1) throw new Error("claim tx failed");
+        return tx.hash;
       };
       const pr = queue.then(run, run);
       queue = pr.catch(() => {});

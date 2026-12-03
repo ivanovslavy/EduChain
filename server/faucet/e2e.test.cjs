@@ -153,3 +153,36 @@ test("two students back-to-back (nonce stream) both succeed", async () => {
   ]);
   assert.equal(ra.status, 200, JSON.stringify(ra)); assert.equal(rb.status, 200, JSON.stringify(rb));
 });
+
+// Not mined between the read and the send: exactly what a second sender on the same wallet causes.
+const rawRelayerTx = () => new ethers.Wallet(relayer.privateKey, provider).sendTransaction({ to: ethers.ZeroAddress, value: 0n });
+
+test("another sender used the relayer wallet since the last claim → the next claim still succeeds", async () => {
+  await provider.send("evm_increaseTime", [86_401]); await provider.send("evm_mine", []);
+  for (let i = 0; i < 2; i++) {
+    const s = await student();
+    const { signature } = await signFor(s);
+    const r = await claim({ address: s.address, signature, turnstileToken: okTs() });
+    assert.equal(r.status, 200, JSON.stringify(r));
+    await (await rawRelayerTx()).wait();
+  }
+});
+
+test("nonce taken between the read and the send → one retry, paid exactly once", async () => {
+  await provider.send("evm_increaseTime", [86_401]); await provider.send("evm_mine", []);
+  const s = await student();
+  const { signature } = await signFor(s);
+  const orig = ethers.JsonRpcProvider.prototype.getTransactionCount;
+  let raced = 0;
+  ethers.JsonRpcProvider.prototype.getTransactionCount = async function (a, t) {
+    const n = await orig.call(this, a, t);
+    if (t === "pending" && a === relayer.address && this !== provider && raced++ === 0) { await (await rawRelayerTx()).wait(); }
+    return n;
+  };
+  try {
+    const r = await claim({ address: s.address, signature, turnstileToken: okTs() });
+    assert.equal(r.status, 200, JSON.stringify(r));
+    assert.equal(raced, 2); // first read was raced, second read is the retry
+    assert.equal(await provider.getBalance(s.address), ethers.parseEther("0.05"));
+  } finally { ethers.JsonRpcProvider.prototype.getTransactionCount = orig; }
+});

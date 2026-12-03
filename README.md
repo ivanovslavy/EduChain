@@ -129,7 +129,7 @@ EduChain is deployed on GembaBlockchain testnet for three deliberate reasons.
 
 ### Platform Architecture
 
-The web application is built with React 19 and TypeScript, served through Vite 8, and styled with Tailwind CSS v4 design tokens. Wallet connection is handled by wagmi v3, low-level chain interactions by viem v2, and contract calls by ethers v6. Internationalisation is handled by react-i18next. The NFT gallery reads the chain itself — it enumerates `Transfer` events and fetches each `tokenURI` directly, with no third-party NFT API in the path. The frontend is hosted behind Apache with Cloudflare as CDN and SSL terminator. The production domain is [educhain.gembait.com](https://educhain.gembait.com).
+The web application is built with React 19 and TypeScript, served through Vite 8, and styled with Tailwind CSS v4 design tokens. Wallet connection is handled by wagmi v3, low-level chain interactions by viem v2, and contract calls by ethers v6. Internationalisation is handled by react-i18next. The NFT gallery reads the chain itself — it checks `ownerOf` in batched reads until `balanceOf` is accounted for and fetches each `tokenURI` directly, with no third-party NFT API in the path. The frontend is hosted behind Apache with Cloudflare as CDN and SSL terminator. The production domain is [educhain.gembait.com](https://educhain.gembait.com).
 
 ---
 
