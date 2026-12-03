@@ -16,7 +16,8 @@
  * Do not import this from pages that perform transactions — use the
  * signer-backed contracts from `useWeb3()` for writes.
  */
-import { FallbackProvider, JsonRpcProvider, Contract, Network } from 'ethers';
+import { JsonRpcApiProvider, Contract, Network, type JsonRpcPayload, type JsonRpcResult, type JsonRpcError } from 'ethers';
+import { rpcBatchRaw } from './batchRpc';
 import { DEFAULT_CHAIN } from '../config/wagmi';
 import addresses from '../contracts/addresses.json';
 import TrackingContractABI from '../contracts/abis/TrackingContract.json';
@@ -25,20 +26,6 @@ import GameNFTCustomABI from '../contracts/abis/GameNFTCustom.json';
 import GameTokenABI from '../contracts/abis/GameToken.json';
 import WhitelistABI from '../contracts/abis/Whitelist.json';
 import TokenMarketplaceABI from '../contracts/abis/TokenMarketplace.json';
-
-// Our own keyless GembaBlockchain endpoints, free ones first. This used to be a single
-// hardcoded `https://rpc1.gembascan.io`: one endpoint having a bad minute took the homepage
-// stats AND every role check with it, because `refreshRoles` reads the whitelist through here.
-// A 502 from rpc1 is born at Cloudflare's edge rather than at our origin, which is exactly the
-// transient a fallback is for. Shares the wagmi list so there is one place to edit.
-const RPC_URLS = (
-  (import.meta.env.VITE_RPC_URLS as string) ||
-  (import.meta.env.VITE_RPC_URL as string) ||
-  'https://rpc1.gembascan.io,https://rpc2.gembascan.io,https://rpc3.gembascan.io'
-)
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
 
 // Static GembaBlockchain network — skip runtime eth_chainId detection on first call,
 // which otherwise adds latency and an extra RPC round-trip.
@@ -51,22 +38,27 @@ const GEMBA_NETWORK = new Network('gemba', CHAIN_ID);
  * Exported so callers like `Faucet.tsx` can run `.getBalance(address)` without going through the
  * wagmi publicClient, which shares its quota with MetaMask traffic.
  *
- * A single endpoint is a single point of failure for the homepage stats and for the whitelist
- * role lookup, so this is a FallbackProvider: `quorum: 1` means the first healthy answer wins,
- * and `priority` ascending keeps rpc1 preferred while rpc2/rpc3 cover it. With one URL
- * configured a FallbackProvider would just add overhead, so that case stays a plain provider.
+ * Until 2026-12-03 this was an ethers FallbackProvider with `quorum: 1`. That does NOT fail over on
+ * an error: the first endpoint's 503 already satisfies the quorum and is returned as the answer, so
+ * one bad second told a whitelisted student "Access denied". Now ethers collects the parallel reads
+ * into one batch and `batchRpc` sends it with retries across the endpoints.
  */
-const makeProvider = () => {
-  const one = (url: string) => new JsonRpcProvider(url, GEMBA_NETWORK, { staticNetwork: GEMBA_NETWORK });
-  if (RPC_URLS.length === 1) return one(RPC_URLS[0]);
-  return new FallbackProvider(
-    RPC_URLS.map((url, i) => ({ provider: one(url), priority: i + 1, stallTimeout: 4000, weight: 1 })),
-    GEMBA_NETWORK,
-    { quorum: 1 },
-  );
-};
+class BatchReadProvider extends JsonRpcApiProvider {
+  constructor() { super(GEMBA_NETWORK, { staticNetwork: GEMBA_NETWORK }); }
 
-export const publicReadProvider = makeProvider();
+  async send(method: string, params: Array<any> | Record<string, any>): Promise<any> {
+    this._start();
+    return super.send(method, params);
+  }
+
+  async _send(payload: JsonRpcPayload | Array<JsonRpcPayload>): Promise<Array<JsonRpcResult | JsonRpcError>> {
+    const list = Array.isArray(payload) ? payload : [payload];
+    const answers = await rpcBatchRaw(list.map((p) => ({ method: p.method, params: p.params as unknown[] })));
+    return answers.map((a, i) => ({ id: list[i].id, ...a }) as JsonRpcResult | JsonRpcError);
+  }
+}
+
+export const publicReadProvider = new BatchReadProvider();
 const provider = publicReadProvider;
 
 export const publicReadContracts = {

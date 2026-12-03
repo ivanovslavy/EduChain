@@ -49,6 +49,8 @@ interface Web3ContextValue {
   isWhitelisted: boolean;
   isOwner: boolean;
   isAdmin: boolean;
+  /** 'loading'/'error' = the chain has not answered yet / could not be read — NOT the same as "no access". */
+  rolesStatus: 'loading' | 'ready' | 'error';
   refreshRoles: () => Promise<void>;
   addresses: typeof addresses;
 }
@@ -150,6 +152,10 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const [isWhitelisted, setIsWhitelisted] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [rolesFor, setRolesFor] = useState<{ address?: string; status: 'ready' | 'error' }>({ status: 'ready' });
+  // Answers about another address (the wallet was just switched) count as "not known yet".
+  const rolesKnown = rolesFor.address === address;
+  const rolesStatus = !address ? 'ready' as const : rolesKnown ? rolesFor.status : 'loading' as const;
 
   // `contracts.whitelist` gets a new Contract instance every time the
   // `contracts` memo recomputes, which happens 2-3 times during a wallet
@@ -158,9 +164,11 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   // newer ones and silently overwrite the correct state with stale `false`,
   // which manifested as member links flickering in/out at login.
   const roleCheckId = useRef(0);
+  const rolesRef = useRef<string | undefined>(undefined); // address whose fully read roles are in state
 
   const refreshRoles = useCallback(async () => {
     const myId = ++roleCheckId.current;
+    if (rolesRef.current !== address) rolesRef.current = undefined;
 
     if (!address) {
       if (myId === roleCheckId.current) {
@@ -193,9 +201,20 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     // Last-started-wins: discard if a newer refresh has started.
     if (myId !== roleCheckId.current) return;
 
-    if (wl.ok) setIsWhitelisted(wl.v);
-    if (owner.ok) setIsOwner(owner.v === address.toLowerCase());
-    if (admin.ok) setIsAdmin(admin.v);
+    // One unreadable answer leaves the previous roles of the SAME address in place and is reported.
+    if (!wl.ok || !owner.ok || !admin.ok) {
+      if (rolesRef.current === address) return;
+      setIsWhitelisted(wl.ok && wl.v);
+      setIsOwner(owner.ok && owner.v === address.toLowerCase());
+      setIsAdmin(admin.ok && admin.v);
+      setRolesFor({ address, status: 'error' });
+      return;
+    }
+    rolesRef.current = address;
+    setIsWhitelisted(wl.v);
+    setIsOwner(owner.v === address.toLowerCase());
+    setIsAdmin(admin.v);
+    setRolesFor({ address, status: 'ready' });
   }, [address]);
 
   useEffect(() => { refreshRoles(); }, [refreshRoles]);
@@ -222,7 +241,8 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const value: Web3ContextValue = {
     account: address, chainId, isConnected, correctChain, wrongNetwork,
     contracts, signer: signer ?? null, withSigner,
-    isWhitelisted, isOwner, isAdmin, refreshRoles, addresses,
+    isWhitelisted: rolesKnown && isWhitelisted, isOwner: rolesKnown && isOwner, isAdmin: rolesKnown && isAdmin,
+    rolesStatus, refreshRoles, addresses,
   };
 
   return <Web3Context.Provider value={value}>{children}</Web3Context.Provider>;

@@ -28,11 +28,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const isRevert = (e: any) => e?.code === 3 || /execution reverted/i.test(String(e?.message ?? ''));
 
-async function sendBatch(url: string, calls: RpcCall[]): Promise<(any | null)[]> {
+/** One entry of a batch answer: a result, or the node's own error object (only for a revert). */
+export type RpcAnswer = { result: any } | { error: any };
+
+async function sendBatch(url: string, calls: RpcCall[]): Promise<RpcAnswer[]> {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(calls.map((c, id) => ({ jsonrpc: '2.0', id, ...c }))),
+    body: JSON.stringify(calls.map((c, id) => ({ jsonrpc: '2.0', id, method: c.method, params: c.params }))),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
@@ -42,15 +45,13 @@ async function sendBatch(url: string, calls: RpcCall[]): Promise<(any | null)[]>
   return calls.map((_, id) => {
     const r = byId.get(id);
     if (!r) throw new Error('RPC: incomplete batch');
-    if (r.error) {
-      if (isRevert(r.error)) return null;
-      throw new Error(`RPC: ${r.error.message ?? 'error'}`);
-    }
-    return r.result ?? null;
+    if (!r.error) return { result: r.result ?? null };
+    if (isRevert(r.error)) return { error: r.error };
+    throw new Error(`RPC: ${r.error.message ?? 'error'}`);
   });
 }
 
-async function sendWithRetry(calls: RpcCall[]): Promise<(any | null)[]> {
+async function sendWithRetry(calls: RpcCall[]): Promise<RpcAnswer[]> {
   let last: unknown;
   for (let i = 0; i < ATTEMPTS; i++) {
     try { return await sendBatch(RPC_URLS[i % RPC_URLS.length], calls); } catch (e) { last = e; }
@@ -59,11 +60,16 @@ async function sendWithRetry(calls: RpcCall[]): Promise<(any | null)[]> {
   throw last;
 }
 
-/** Results in the order of `calls`; `null` = the call reverted. Throws if the chain is unreachable. */
-export async function rpcBatch(calls: RpcCall[]): Promise<(any | null)[]> {
-  const out: (any | null)[] = [];
+/** Answers in the order of `calls`. Throws if the chain is unreachable. */
+export async function rpcBatchRaw(calls: RpcCall[]): Promise<RpcAnswer[]> {
+  const out: RpcAnswer[] = [];
   for (let i = 0; i < calls.length; i += BATCH) out.push(...(await sendWithRetry(calls.slice(i, i + BATCH))));
   return out;
+}
+
+/** Same, with `null` for a call that reverted. */
+export async function rpcBatch(calls: RpcCall[]): Promise<(any | null)[]> {
+  return (await rpcBatchRaw(calls)).map((a) => ('error' in a ? null : a.result));
 }
 
 export const ethCall = (to: string, data: string): RpcCall => ({ method: 'eth_call', params: [{ to, data }, 'latest'] });

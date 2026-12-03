@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LockClosedIcon, ExclamationTriangleIcon, ShieldCheckIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { useWeb3 } from '../context/Web3Context';
+import LoadError from './LoadError';
 
 export type GateLevel = 'connected' | 'chain' | 'whitelisted' | 'admin' | 'owner';
 
@@ -90,6 +91,27 @@ export function NotOwnerNotice() {
   );
 }
 
+/** The roles are not known (yet): never show that as "Access denied". */
+function RolesPending() {
+  const { t } = useTranslation();
+  const { rolesStatus, refreshRoles } = useWeb3();
+  if (rolesStatus === 'error') {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20">
+        <LoadError onRetry={refreshRoles} message={t('gate.rolesError', 'Your access could not be checked — the network did not answer. Please retry.')} />
+      </div>
+    );
+  }
+  return (
+    <Notice
+      tone="info"
+      icon={ShieldCheckIcon}
+      title={t('gate.checkingTitle', 'Checking access…')}
+      body={t('gate.checkingBody', 'Reading your access rights from the blockchain.')}
+    />
+  );
+}
+
 export function WhitelistGate({ children }: { children: ReactNode }) {
   return <PageGate requires="whitelisted">{children}</PageGate>;
 }
@@ -101,7 +123,7 @@ export default function PageGate({
   children: ReactNode;
   requires?: GateLevel;
 }) {
-  const { isConnected, correctChain, isWhitelisted, isOwner, isAdmin } = useWeb3();
+  const { isConnected, correctChain, isWhitelisted, isOwner, isAdmin, rolesStatus } = useWeb3();
 
   if (requires === 'connected') {
     if (!isConnected) return <NotConnectedNotice />;
@@ -113,16 +135,18 @@ export default function PageGate({
 
   if (requires === 'chain') return <>{children}</>;
 
+  const known = rolesStatus === 'ready';
+
   if (requires === 'owner') {
-    if (!isOwner) return <NotOwnerNotice />;
+    if (!isOwner) return known ? <NotOwnerNotice /> : <RolesPending />;
     return <>{children}</>;
   }
 
   if (requires === 'admin') {
-    if (!isAdmin && !isOwner) return <NotAdminNotice />;
+    if (!isAdmin && !isOwner) return known ? <NotAdminNotice /> : <RolesPending />;
     return <>{children}</>;
   }
 
-  if (!isWhitelisted && !isAdmin && !isOwner) return <NotWhitelistedNotice />;
+  if (!isWhitelisted && !isAdmin && !isOwner) return known ? <NotWhitelistedNotice /> : <RolesPending />;
   return <>{children}</>;
 }

@@ -816,6 +816,9 @@
     }
   },
   "gate": {
+    "rolesError": "No se pudo comprobar tu acceso: la red no respondió. Inténtalo de nuevo.",
+    "checkingTitle": "Comprobando el acceso…",
+    "checkingBody": "Leyendo tus permisos de acceso desde la blockchain.",
     "notConnectedTitle": "Monedero no conectado",
     "notConnectedBody": "Conecta tu monedero para acceder a esta página.",
     "wrongChainTitle": "Red incorrecta",

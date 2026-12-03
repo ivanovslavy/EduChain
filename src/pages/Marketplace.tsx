@@ -140,13 +140,12 @@ function MarketplaceInner() {
       let start = 0;
       const pageSize = 100;
       while (true) {
-        const page = await reader.getActiveListingsPaginated(start, pageSize).catch(() => null);
-        if (!page) break;
+        const page = await reader.getActiveListingsPaginated(start, pageSize); // a failure is shown, not read as "no listings"
         const entries: any[] = page.result ?? page[0] ?? [];
         const total = Number(page.total ?? page[1] ?? 0);
         if (entries.length === 0) break;
         // Fetch IDs for this page so the UI has them for buy/cancel.
-        const idsPage = await reader.getActiveListingIds(start, pageSize).catch(() => null);
+        const idsPage = await reader.getActiveListingIds(start, pageSize);
         const ids: bigint[] = idsPage ? (idsPage.ids ?? idsPage[0] ?? []) : [];
         for (let i = 0; i < entries.length; i++) {
           const id = Number(ids[i] ?? 0);
@@ -166,10 +165,10 @@ function MarketplaceInner() {
       // during arg encoding, and `.catch(() => [])` silently turned that into an
       // empty list — the actual root cause of "My listings = 0" even for users
       // with active listings. Copy into a plain array before re-sending.
-      const sellerIds: bigint[] = await reader.getSellerListingIds(account).catch(() => []);
+      const sellerIds: bigint[] = await reader.getSellerListingIds(account);
       const mineIds: bigint[] = Array.from(sellerIds);
       if (mineIds.length > 0) {
-        const mineRaw = await reader.getListings(mineIds).catch((e) => { console.error('getListings failed', e); return []; });
+        const mineRaw = await reader.getListings(mineIds);
         const mineList: Listing[] = mineRaw
           .map((raw: any, i: number) => parseListing(Number(mineIds[i]), raw))
           .filter((l: Listing) => l.isActive && isOurToken(l.tokenType, l.tokenContract));

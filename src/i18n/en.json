@@ -816,6 +816,9 @@
     }
   },
   "gate": {
+    "rolesError": "Your access could not be checked — the network did not answer. Please retry.",
+    "checkingTitle": "Checking access…",
+    "checkingBody": "Reading your access rights from the blockchain.",
     "notConnectedTitle": "Wallet not connected",
     "notConnectedBody": "Connect your wallet to access this page.",
     "wrongChainTitle": "Wrong network",
