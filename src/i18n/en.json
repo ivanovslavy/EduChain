@@ -9,7 +9,7 @@
   "seo": {
     "home": {
       "title": "EduChain — Web3 education for European schools on GembaBlockchain",
-      "description": "Open-source Web3 and EVM blockchain education platform. 16-hour curriculum, teacher training, full GembaBlockchain fidelity. Safe, testnet-based, zero financial risk."
+      "description": "Open-source Web3 and EVM blockchain education platform. 16-hour curriculum, a planned teacher-training pathway, full GembaBlockchain fidelity. Safe, testnet-based, zero financial risk."
     },
     "gallery": {
       "title": "My NFT collection — EduChain",
@@ -148,7 +148,7 @@
       "eyebrow": "Educational Web3 platform",
       "headline": "Welcome to EduChain",
       "headlineAccent": "Web3 and EVM blockchain education",
-      "subtitle": "A safe testnet environment where students from age 12 create their own digital assets, learn to spot scams, and prepare for the digital economy — with pedagogical support from trained teachers.",
+      "subtitle": "A safe testnet environment where students from age 12 create their own digital assets, learn to spot scams, and prepare for the digital economy — guided by their teachers.",
       "ctaPrimary": "Explore the platform",
       "ctaSecondary": "For schools and teachers"
     },
@@ -932,7 +932,7 @@
         "number": "03",
         "title": "Execution",
         "period": "Typically 24 months",
-        "body": "A multi-year project with clearly allocated roles, budgets and responsibilities — platform development, teacher training, mobilities where applicable, dissemination of results, building an open educational resource base."
+        "body": "A multi-year project with clearly allocated roles, budgets and responsibilities — platform development, teacher training (planned), mobilities where applicable, dissemination of results, building an open educational resource base."
       }
     },
     "programmes": {
@@ -940,7 +940,7 @@
       "subtitle": "EduChain is designed to meet the criteria of the main European and national funds for digital education. The applicable programme depends on the specific type of institution and project design.",
       "erasmus": {
         "title": "Erasmus+ KA220",
-        "body": "The teacher-training curriculum and cross-institutional partnerships fit the criteria for cooperation in school, vocational and higher education."
+        "body": "The planned teacher-training curriculum and cross-institutional partnerships fit the criteria for cooperation in school, vocational and higher education."
       },
       "digital": {
         "title": "Digital Europe Programme",
@@ -1191,8 +1191,8 @@
     "infrastructure": {
       "title": "Education is core infrastructure",
       "body1": "The digital economy is only as strong as the people who use, build and understand it. Every long-term goal — safe asset stewardship, resilient public goods, critical thinking in decentralised systems — depends on a steady pipeline of educated users.",
-      "body2": "EduChain closes a structural gap. Most European school curricula still treat Web3 as a niche topic, if they treat it at all. EduChain delivers a complete, classroom-ready programme: production-grade smart contracts on GembaBlockchain, a 16-hour student curriculum, a teacher-training pathway and a polished, multilingual web application.",
-      "body3": "Non-commercial, vendor-neutral, open to fork. EduChain does not extract value — it turns every cohort of trained teachers into a multiplier that reaches hundreds of students over time."
+      "body2": "EduChain closes a structural gap. Most European school curricula still treat Web3 as a niche topic, if they treat it at all. EduChain delivers a complete, classroom-ready programme: production-grade smart contracts on GembaBlockchain, a 16-hour student curriculum, a planned teacher-training pathway and a polished, multilingual web application.",
+      "body3": "Non-commercial, vendor-neutral, open to fork. EduChain does not extract value — once teacher training runs, every cohort of trained teachers becomes a multiplier that reaches hundreds of students over time."
     },
     "publicGood": {
       "title": "Public-good principles",
@@ -1203,7 +1203,7 @@
       },
       "cc": {
         "title": "Creative Commons for learning materials",
-        "body": "The 16-hour curriculum, teacher training and all pedagogical resources are under Creative Commons Attribution-ShareAlike 4.0. Adaptations preserve the same licence — knowledge stays open."
+        "body": "The 16-hour curriculum and all pedagogical resources (and the planned teacher training) are under Creative Commons Attribution-ShareAlike 4.0. Adaptations preserve the same licence — knowledge stays open."
       },
       "noToken": {
         "title": "No token, no fees",

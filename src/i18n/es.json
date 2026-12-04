@@ -9,7 +9,7 @@
   "seo": {
     "home": {
       "title": "EduChain — Educación Web3 para centros europeos en GembaBlockchain",
-      "description": "Plataforma abierta de educación en Web3 y blockchain EVM. Currículo de 16 horas, formación de docentes, fidelidad completa a GembaBlockchain. Segura, basada en testnet, sin riesgo financiero."
+      "description": "Plataforma abierta de educación en Web3 y blockchain EVM. Currículo de 16 horas, un itinerario de formación docente planificado, fidelidad completa a GembaBlockchain. Segura, basada en testnet, sin riesgo financiero."
     },
     "gallery": {
       "title": "Mi colección de NFT — EduChain",
@@ -148,7 +148,7 @@
       "eyebrow": "Plataforma Web3 educativa",
       "headline": "Bienvenido a EduChain",
       "headlineAccent": "educación en Web3 y blockchain EVM",
-      "subtitle": "Un entorno testnet seguro donde estudiantes desde los 12 años crean sus propios activos digitales, aprenden a reconocer estafas y se preparan para la economía digital — con apoyo pedagógico de docentes formados.",
+      "subtitle": "Un entorno testnet seguro donde estudiantes desde los 12 años crean sus propios activos digitales, aprenden a reconocer estafas y se preparan para la economía digital — guiados por sus docentes.",
       "ctaPrimary": "Descubre la plataforma",
       "ctaSecondary": "Para centros y docentes"
     },
@@ -932,7 +932,7 @@
         "number": "03",
         "title": "Ejecución",
         "period": "Típicamente 24 meses",
-        "body": "Proyecto plurianual con roles, presupuestos y responsabilidades claramente asignados — desarrollo de la plataforma, formación docente, movilidades cuando proceda, difusión de resultados y construcción de una base abierta de recursos educativos."
+        "body": "Proyecto plurianual con roles, presupuestos y responsabilidades claramente asignados — desarrollo de la plataforma, formación docente (planificada), movilidades cuando proceda, difusión de resultados y construcción de una base abierta de recursos educativos."
       }
     },
     "programmes": {
@@ -940,7 +940,7 @@
       "subtitle": "EduChain está diseñada para cumplir los criterios de los principales fondos europeos y nacionales para la educación digital. El programa aplicable depende del tipo concreto de institución y del diseño del proyecto.",
       "erasmus": {
         "title": "Erasmus+ KA220",
-        "body": "El currículo de formación docente y las alianzas interinstitucionales cumplen los criterios de cooperación en educación escolar, profesional y superior."
+        "body": "El currículo de formación docente planificado y las alianzas interinstitucionales cumplen los criterios de cooperación en educación escolar, profesional y superior."
       },
       "digital": {
         "title": "Digital Europe Programme",
@@ -1191,8 +1191,8 @@
     "infrastructure": {
       "title": "La educación es infraestructura esencial",
       "body1": "La economía digital es tan fuerte como las personas que la usan, la construyen y la comprenden. Cualquier objetivo a largo plazo — custodia segura de activos, bienes comunes duraderos, pensamiento crítico en sistemas descentralizados — depende de un flujo constante de usuarios educados.",
-      "body2": "EduChain cubre una laguna estructural. La mayoría de currículos escolares europeos todavía tratan Web3 como un tema nicho, cuando lo tratan. EduChain entrega un programa completo y listo para el aula: smart contracts de calidad de producción en GembaBlockchain, currículo de 16 horas para el alumnado, itinerario de formación docente y una aplicación web multilingüe pulida.",
-      "body3": "No comercial, neutral respecto a proveedores, abierta a ser bifurcada. EduChain no extrae valor — convierte cada cohorte de docentes formados en un multiplicador que alcanza a cientos de alumnos con el tiempo."
+      "body2": "EduChain cubre una laguna estructural. La mayoría de currículos escolares europeos todavía tratan Web3 como un tema nicho, cuando lo tratan. EduChain entrega un programa completo y listo para el aula: smart contracts de calidad de producción en GembaBlockchain, currículo de 16 horas para el alumnado, un itinerario de formación docente planificado y una aplicación web multilingüe pulida.",
+      "body3": "No comercial, neutral respecto a proveedores, abierta a ser bifurcada. EduChain no extrae valor — cuando la formación docente arranque, cada cohorte de docentes formados será un multiplicador que alcanza a cientos de alumnos con el tiempo."
     },
     "publicGood": {
       "title": "Principios de bien común",
@@ -1203,7 +1203,7 @@
       },
       "cc": {
         "title": "Creative Commons para los materiales formativos",
-        "body": "El programa de 16 horas, la formación docente y todos los recursos pedagógicos están bajo Creative Commons Attribution-ShareAlike 4.0. Las adaptaciones mantienen la misma licencia — el conocimiento permanece abierto."
+        "body": "El programa de 16 horas y todos los recursos pedagógicos (y la formación docente planificada) están bajo Creative Commons Attribution-ShareAlike 4.0. Las adaptaciones mantienen la misma licencia — el conocimiento permanece abierto."
       },
       "noToken": {
         "title": "Sin token, sin tarifas",

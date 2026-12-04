@@ -288,7 +288,7 @@ A cohort of 10–20 students runs EduChain as an ongoing project over 4–8 week
 
 ### Teacher-training tracks
 
-Before teachers bring EduChain into classrooms, they complete a training track themselves — connecting a wallet, minting NFTs, using the marketplace, and understanding the underlying contracts. The training certifies educators so they can confidently answer student questions.
+Planned, not yet running: before bringing EduChain into classrooms, teachers would complete a training track themselves — connecting a wallet, minting NFTs, using the marketplace, and understanding the underlying contracts — with a pathway to a Web3 educator certificate.
 
 ### Youth coding camps
 
@@ -340,7 +340,7 @@ EduChain requires no personal registration to use the platform — no account, n
 
 ### Are there any costs for institutions or students using EduChain?
 
-None. The platform is completely free to use. Operating on GembaBlockchain testnet means no real value is ever exchanged. Teacher training materials, student curriculum materials and platform access are all free. When integrated into an Erasmus+ KA220 or comparable funded partnership, European or national project funding can cover teacher compensation, equipment modernisation and international mobilities for partner institutions — exactly what is covered depends on the specific instrument and approved project budget.
+None. The platform is completely free to use. Operating on GembaBlockchain testnet means no real value is ever exchanged. Student curriculum materials and platform access are free. When integrated into an Erasmus+ KA220 or comparable funded partnership, European or national project funding can cover teacher compensation, equipment modernisation and international mobilities for partner institutions — exactly what is covered depends on the specific instrument and approved project budget.
 
 ### Can EduChain be used outside the EU?
 
