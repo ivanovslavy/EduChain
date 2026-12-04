@@ -43,3 +43,6 @@ if (empty.length) {
   console.error(`prerender: rendered without content/links: ${empty.join(', ')}`);
   process.exit(1);
 }
+// wagmi's WalletConnect connector (set when VITE_WALLETCONNECT_PROJECT_ID is) keeps
+// handles open, so node would never exit on its own and the build would hang.
+process.exit(0);
