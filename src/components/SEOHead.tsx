@@ -7,7 +7,8 @@ const SITE_URL = 'https://educhain.gembait.com';
 const DEFAULT_TITLE = 'EduChain — Educational Blockchain Platform by GEMBA IT';
 const DEFAULT_DESC =
   'Safe, educational Web3 platform for young learners. Mint NFTs, earn GAME tokens, and trade on a curated marketplace — all on GembaBlockchain testnet. Built by GEMBA IT.';
-const OG_IMAGE = `${SITE_URL}/og/educhain.png`;
+// Per page + language share card: public/og/<lang>/<section>.png (scripts/generate-og-images.mjs).
+const ogImageFor = (lang: string, section: string) => `${SITE_URL}/og/${lang}/${section}.png`;
 const LANGS = ['en', 'bg', 'es'] as const;
 const LOCALE: Record<string, string> = { en: 'en_US', bg: 'bg_BG', es: 'es_ES' };
 const KNOWN_SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings', 'about', 'contact', 'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'] as const;
@@ -85,6 +86,8 @@ export default function SEOHead({ title, description, page }: SEOHeadProps = {})
     const fullTitle = sectionTitle ? `${sectionTitle} — ${SITE_NAME}` : DEFAULT_TITLE;
     const fullDesc = sectionDesc || DEFAULT_DESC;
     const canonical = `${SITE_URL}${pathname}`;
+    const cardSection = (KNOWN_SECTIONS as readonly string[]).includes(section) ? section : 'home';
+    const OG_IMAGE = ogImageFor((LANGS as readonly string[]).includes(lang) ? lang : 'en', cardSection);
 
     document.title = fullTitle;
     document.documentElement.lang = lang;

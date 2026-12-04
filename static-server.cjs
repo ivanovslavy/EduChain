@@ -87,14 +87,30 @@ function seoFor(lang, section) {
   return { title: entry.title || '', description: entry.description || '' };
 }
 
-// --- index.html template cache (re-read if the build is redeployed) ---------
-let templateCache = { mtimeMs: 0, html: '' };
-function loadTemplate() {
-  const stat = fs.statSync(INDEX_HTML);
-  if (stat.mtimeMs !== templateCache.mtimeMs) {
-    templateCache = { mtimeMs: stat.mtimeMs, html: fs.readFileSync(INDEX_HTML, 'utf-8') };
+// --- template cache (re-read if the build is redeployed) --------------------
+// 2026-12-05: `npm run build` prerenders every indexable page into
+// dist/<lang>/<section>/index.html (scripts/prerender.mjs) — the same shell with
+// the page's text + links inside #root, so crawlers without JS see content.
+// Use that file as the template when it exists, else the bare shell.
+const templateCache = new Map();
+function loadTemplate(pathname = '') {
+  let file = INDEX_HTML;
+  if (pathname && /^\/(en|bg|es)(\/[a-z-]+)?$/.test(pathname)) {
+    const candidate = path.join(BUILD_DIR, pathname.slice(1), 'index.html');
+    if (fs.existsSync(candidate)) file = candidate;
   }
-  return templateCache.html;
+  const stat = fs.statSync(file);
+  const hit = templateCache.get(file);
+  if (hit && hit.mtimeMs === stat.mtimeMs) return hit.html;
+  const html = fs.readFileSync(file, 'utf-8');
+  templateCache.set(file, { mtimeMs: stat.mtimeMs, html });
+  return html;
+}
+
+// Per page + language share card (scripts/generate-og-images.mjs), default otherwise.
+function ogImageFor(lang, section) {
+  const rel = `og/${lang}/${section}.png`;
+  return fs.existsSync(path.join(BUILD_DIR, rel)) ? `${SITE_URL}/${rel}` : `${SITE_URL}/og/educhain.png`;
 }
 
 function escapeAttr(s) {
@@ -116,7 +132,7 @@ function swapLang(pathname, targetLang) {
 // Rewrite the static <head> so a non-JS crawler sees the same metadata the
 // SPA's SEOHead.tsx would produce for this route.
 function renderIndexFor(pathname) {
-  let html = loadTemplate();
+  let html = loadTemplate(pathname);
 
   const parts = pathname.split('/').filter(Boolean);
   const lang = SUPPORTED_LANGS.includes(parts[0]) ? parts[0] : 'en';
@@ -150,6 +166,9 @@ function renderIndexFor(pathname) {
   html = html.replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${tEsc}$2`);
   html = html.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${tEsc}$2`);
   html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${dEsc}$2`);
+  const ogImage = ogImageFor(lang, section);
+  html = html.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${ogImage}$2`);
+  html = html.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${ogImage}$2`);
 
   return html;
 }
@@ -185,6 +204,14 @@ function sendRewrittenIndex(res, pathname) {
 // 1. Real static assets first (index:false so "/" falls through to our logic).
 //    `serve`-style: long cache for fingerprinted assets, served straight off disk.
 // ---------------------------------------------------------------------------
+// Prerendered files are served only through the route logic below (head rewritten
+// per URL). A direct /en/about/index.html would be a duplicate URL -> 301 to /en/about.
+app.use((req, res, next) => {
+  const m = /^\/((?:en|bg|es)(?:\/[a-z-]+)?)\/index\.html$/.exec(req.path);
+  if (m) return res.redirect(301, `/${m[1]}`);
+  return next();
+});
+
 app.use(
   express.static(BUILD_DIR, {
     index: false,

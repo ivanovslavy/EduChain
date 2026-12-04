@@ -12,6 +12,7 @@ const ThemeContext = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false; // build-time prerender
     const saved = localStorage.getItem('gemba-theme');
     if (saved) return saved === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;

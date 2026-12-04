@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { LockClosedIcon, ExclamationTriangleIcon, ShieldCheckIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { useWeb3 } from '../context/Web3Context';
 import LoadError from './LoadError';
@@ -31,15 +32,35 @@ function Notice({
   );
 }
 
+// What the page is for, shown above the "connect your wallet" notice. Uses the page's
+// existing seo.<section> copy, so visitors (and crawlers, which never connect a wallet)
+// see what the page does instead of only the gate.
+function SectionIntro() {
+  const { t } = useTranslation();
+  const section = useLocation().pathname.split('/').filter(Boolean)[1] || '';
+  const title = section ? (t(`seo.${section}.title`, { defaultValue: '' }) as string) : '';
+  const desc = section ? (t(`seo.${section}.description`, { defaultValue: '' }) as string) : '';
+  if (!title) return null;
+  return (
+    <div className="max-w-xl mx-auto px-4 pt-16 -mb-12 text-left">
+      <h1 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h1>
+      {desc && <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{desc}</p>}
+    </div>
+  );
+}
+
 export function NotConnectedNotice() {
   const { t } = useTranslation();
   return (
-    <Notice
-      tone="warn"
-      icon={WalletIcon}
-      title={t('gate.notConnectedTitle', 'Wallet not connected')}
-      body={t('gate.notConnectedBody', 'Connect your wallet to access this page.')}
-    />
+    <>
+      <SectionIntro />
+      <Notice
+        tone="warn"
+        icon={WalletIcon}
+        title={t('gate.notConnectedTitle', 'Wallet not connected')}
+        body={t('gate.notConnectedBody', 'Connect your wallet to access this page.')}
+      />
+    </>
   );
 }
 
