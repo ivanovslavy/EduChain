@@ -550,7 +550,16 @@
       "sales": "Total sales",
       "txs": "Transactions"
     },
-    "tokenId": "Token ID"
+    "tokenId": "Token ID",
+    "limit": {
+      "checking": "Checking your daily limit…",
+      "list": "Daily limit reached: {{used}}/{{max}} listings in the last 24 hours.",
+      "purchase": "Daily limit reached: {{used}}/{{max}} purchases in the last 24 hours.",
+      "againToday": "You can try again today at {{time}}.",
+      "againOn": "You can try again on {{date}} at {{time}}.",
+      "notWhitelisted": "This wallet is not on the whitelist yet — ask your teacher or an admin to add your address.",
+      "checkFailed": "Your daily limit could not be checked — the network did not answer. Please retry."
+    }
   },
   "shop": {
     "title": "Token Shop",

@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "prerender": "vite build --ssr src/entry-server.tsx --outDir .ssr-build --logLevel warn && node scripts/prerender.mjs && rm -rf .ssr-build",
     "og:build": "node scripts/generate-og-images.mjs",
-    "og:check": "node scripts/check-og.mjs"
+    "og:check": "node scripts/check-og.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.0",

@@ -247,6 +247,8 @@ npx hardhat run scripts/deploy.js --network gemba
 
 The seven core contracts deploy in dependency order, wire themselves together, fund the faucet, whitelist the deployer, extract ABIs into `blockchain/abi/`, save deployment records to `blockchain/deployed/`, and verify every contract on GembaScan in a single command. The eighth, `CertificateRegistry`, has its own script (`scripts/deploy-certificates.js`) because it needs the separate issuer key; both are wrapped by the redeploy procedure in [`docs/redeploy.md`](docs/redeploy.md), which is idempotent and checks the chain before every step.
 
+**Marketplace daily limits in the web app.** The marketplace contract allows a set number of listings and purchases per wallet per 24-hour window (`listingsPerDayLimit` / `purchasesPerDayLimit`). Before any signature the page asks `canUserList` / `canUserPurchase`; at the limit the button is disabled and the page shows the count and the local time the window ends (`getUserInteractionStats`), then enables itself when that time comes. An `approve` is only requested when the marketplace is not already approved (`getApproved` / `isApprovedForAll`, or the ERC-20 `allowance`). Logic: `src/lib/marketLimits.ts` + `src/hooks/useMarketLimit.ts`. Tests: `npm test` (unit, Node ≥ 22.6) and `tests/e2e/marketplace-limit.live.mjs` (browser, read-only against the live site, stub wallet that refuses every signature).
+
 ---
 
 ## Contact

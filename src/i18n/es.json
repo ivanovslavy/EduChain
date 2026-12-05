@@ -550,7 +550,16 @@
       "sales": "Ventas totales",
       "txs": "Transacciones"
     },
-    "tokenId": "Token ID"
+    "tokenId": "Token ID",
+    "limit": {
+      "checking": "Comprobando tu límite diario…",
+      "list": "Límite diario alcanzado: {{used}}/{{max}} listados en las últimas 24 horas.",
+      "purchase": "Límite diario alcanzado: {{used}}/{{max}} compras en las últimas 24 horas.",
+      "againToday": "Podrás volver a intentarlo hoy a las {{time}}.",
+      "againOn": "Podrás volver a intentarlo el {{date}} a las {{time}}.",
+      "notWhitelisted": "Esta cartera aún no está en la lista blanca — pide a tu profesor o a un admin que añada tu dirección.",
+      "checkFailed": "No se pudo comprobar tu límite diario — la red no respondió. Inténtalo de nuevo."
+    }
   },
   "shop": {
     "title": "Tienda de tokens",

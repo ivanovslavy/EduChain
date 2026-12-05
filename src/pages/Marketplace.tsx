@@ -9,7 +9,9 @@ import { Search, Plus, List } from 'lucide-react';
 import { MarketplaceIcon, TrophyIcon, WalletIcon, type IconProps } from '../components/icons';
 import { useWeb3 } from '../context/Web3Context';
 import { useEthersSigner } from '../lib/ethersAdapter';
-import { publicReadContracts } from '../lib/publicReader';
+import { publicReadContracts, publicReadProvider } from '../lib/publicReader';
+import { useMarketLimit } from '../hooks/useMarketLimit';
+import { canAct, formatReset, type LimitKind, type LimitStatus } from '../lib/marketLimits';
 import PageGate from '../components/PageGate';
 import LoadError from '../components/LoadError';
 import { useTxToast } from '../hooks/useTxToast';
@@ -42,11 +44,50 @@ interface Listing {
 
 const typeLabel = (t: number) => (t === 0 ? 'ERC20' : t === 1 ? 'ERC721' : '—');
 
+/**
+ * Text for a daily-limit / whitelist state (null when nothing has to be said).
+ * At the limit: "3/3 listings in the last 24 hours" + the local time (and date, if not today) of the window's end.
+ */
+function useLimitText() {
+  const { t, i18n } = useTranslation();
+  return useCallback((s: LimitStatus, kind: LimitKind): string | null => {
+    if (s.state === 'notWhitelisted') return t('marketplace.limit.notWhitelisted', 'This wallet is not on the whitelist yet — ask your teacher or an admin to add your address.');
+    if (s.state === 'error') return t('marketplace.limit.checkFailed', 'Your daily limit could not be checked — the network did not answer. Please retry.');
+    if (s.state !== 'limit') return null;
+    const head = kind === 'list'
+      ? t('marketplace.limit.list', { used: s.used, max: s.max, defaultValue: 'Daily limit reached: {{used}}/{{max}} listings in the last 24 hours.' })
+      : t('marketplace.limit.purchase', { used: s.used, max: s.max, defaultValue: 'Daily limit reached: {{used}}/{{max}} purchases in the last 24 hours.' });
+    const { time, date } = formatReset(s.resetAt, i18n.language);
+    const when = date
+      ? t('marketplace.limit.againOn', { date, time, defaultValue: 'You can try again on {{date}} at {{time}}.' })
+      : t('marketplace.limit.againToday', { time, defaultValue: 'You can try again today at {{time}}.' });
+    return `${head} ${when}`;
+  }, [t, i18n.language]);
+}
+
+function LimitNotice({ status, kind }: { status: LimitStatus; kind: LimitKind }) {
+  const { t } = useTranslation();
+  const text = useLimitText()(status, kind);
+  if (status.state === 'checking') {
+    return <div className="text-center text-sm mb-3" style={{ color: 'var(--text-tertiary)' }}>{t('marketplace.limit.checking', 'Checking your daily limit…')}</div>;
+  }
+  if (!text) return null;
+  return (
+    <div role="status" data-testid={`limit-${kind}`} data-state={status.state} className="text-center text-sm mb-3" style={{ color: '#f59e0b' }}>
+      {text}
+    </div>
+  );
+}
+
 function MarketplaceInner() {
   const { t } = useTranslation();
-  const { account, contracts, addresses, isWhitelisted, withSigner } = useWeb3();
+  const { account, chainId, contracts, addresses, isWhitelisted, withSigner } = useWeb3();
   const signer = useEthersSigner();
   const { execute } = useTxToast();
+  const limitText = useLimitText();
+  // Asked BEFORE any signature: at the limit the user must not pay gas for an approve that leads nowhere.
+  const listLimit = useMarketLimit('list', account, chainId);
+  const buyLimit = useMarketLimit('purchase', account, chainId);
 
   const [tab, setTab] = useState<Tab>('browse');
   const [loading, setLoading] = useState(false);
@@ -205,6 +246,38 @@ function MarketplaceInner() {
     return () => clearInterval(id);
   }, [load]);
 
+  // Opening the form asks the chain again (the window may have ended while the user was browsing).
+  const refreshListLimit = listLimit.refresh;
+  useEffect(() => { if (tab === 'create') refreshListLimit(); }, [tab, refreshListLimit]);
+
+  /** Fresh limit check right before signing; false (with a toast) when the user may not act now. */
+  const limitAllows = async (kind: LimitKind): Promise<boolean> => {
+    const s = await (kind === 'list' ? listLimit.refresh() : buyLimit.refresh());
+    if (canAct(s)) return true;
+    toast.error(limitText(s, kind) ?? t('marketplace.limit.checkFailed', 'Your daily limit could not be checked — the network did not answer. Please retry.'));
+    return false;
+  };
+
+  /** Already approved for the marketplace? Then no approve transaction is asked for. A failed read = not approved. */
+  const nftApproved = async (nftAddress: string, id: string): Promise<boolean> => {
+    if (!account) return false;
+    try {
+      const nft = new Contract(nftAddress, [
+        'function getApproved(uint256 tokenId) view returns (address)',
+        'function isApprovedForAll(address owner, address operator) view returns (bool)',
+      ], publicReadProvider);
+      const [one, all] = await Promise.all([nft.getApproved(id), nft.isApprovedForAll(account, addresses.marketplace)]);
+      return String(one).toLowerCase() === addresses.marketplace.toLowerCase() || !!all;
+    } catch { return false; }
+  };
+  const erc20Approved = async (tokenAddress: string, amountWei: bigint): Promise<boolean> => {
+    if (!account) return false;
+    try {
+      const erc20 = new Contract(tokenAddress, ['function allowance(address owner, address spender) view returns (uint256)'], publicReadProvider);
+      return BigInt(await erc20.allowance(account, addresses.marketplace)) >= amountWei;
+    } catch { return false; }
+  };
+
   const createListing = async () => {
     if (!contracts.marketplace || !signer) return;
     if (!tokenContract || !price) { toast.error(t('marketplace.errors.fields', 'Fill all required fields')); return; }
@@ -214,22 +287,25 @@ function MarketplaceInner() {
       return;
     }
     if (allowedBuyer && !isAddress(allowedBuyer)) { toast.error(t('marketplace.errors.buyer', 'Invalid buyer address')); return; }
+    if (listingType === 'erc721' && !tokenId) { toast.error(t('marketplace.errors.tokenId', 'Token ID required')); return; }
     setLoading(true);
     const buyer = allowedBuyer.trim() || ZeroAddress;
     const priceWei = parseEther(price);
     try {
+      if (!(await limitAllows('list'))) return;
       if (listingType === 'erc721') {
-        if (!tokenId) { toast.error(t('marketplace.errors.tokenId', 'Token ID required')); setLoading(false); return; }
-        const nft = new Contract(tokenContract, ['function approve(address to, uint256 tokenId)'], signer as any);
-        const apOk = await execute(
-          () => nft.approve(addresses.marketplace, tokenId),
-          {
-            pending: t('tx.pending.approve_tokens', 'Approving NFT transfer...'),
-            success: t('tx.success.approve_tokens', 'Approval granted'),
-            errorPrefix: t('tx.error.prefix', 'Transaction failed'),
-          }
-        );
-        if (!apOk) { setLoading(false); return; }
+        if (!(await nftApproved(tokenContract, tokenId))) {
+          const nft = new Contract(tokenContract, ['function approve(address to, uint256 tokenId)'], signer as any);
+          const apOk = await execute(
+            () => nft.approve(addresses.marketplace, tokenId),
+            {
+              pending: t('tx.pending.approve_tokens', 'Approving NFT transfer...'),
+              success: t('tx.success.approve_tokens', 'Approval granted'),
+              errorPrefix: t('tx.error.prefix', 'Transaction failed'),
+            }
+          );
+          if (!apOk) { setLoading(false); return; }
+        }
         const createOk = await execute(
           () => withSigner(contracts.marketplace)!.createERC721Listing(tokenContract, tokenId, priceWei, buyer),
           {
@@ -240,17 +316,19 @@ function MarketplaceInner() {
         );
         if (!createOk) { setLoading(false); return; }
       } else {
-        const erc20 = new Contract(tokenContract, ['function approve(address spender, uint256 amount)'], signer as any);
         const amountWei = parseEther(amount);
-        const apOk = await execute(
-          () => erc20.approve(addresses.marketplace, amountWei),
-          {
-            pending: t('tx.pending.approve_tokens', 'Approving token spending...'),
-            success: t('tx.success.approve_tokens', 'Approval granted'),
-            errorPrefix: t('tx.error.prefix', 'Transaction failed'),
-          }
-        );
-        if (!apOk) { setLoading(false); return; }
+        if (!(await erc20Approved(tokenContract, amountWei))) {
+          const erc20 = new Contract(tokenContract, ['function approve(address spender, uint256 amount)'], signer as any);
+          const apOk = await execute(
+            () => erc20.approve(addresses.marketplace, amountWei),
+            {
+              pending: t('tx.pending.approve_tokens', 'Approving token spending...'),
+              success: t('tx.success.approve_tokens', 'Approval granted'),
+              errorPrefix: t('tx.error.prefix', 'Transaction failed'),
+            }
+          );
+          if (!apOk) { setLoading(false); return; }
+        }
         const createOk = await execute(
           () => withSigner(contracts.marketplace)!.createERC20Listing(tokenContract, amountWei, priceWei, buyer),
           {
@@ -264,12 +342,14 @@ function MarketplaceInner() {
       setTokenContract(''); setTokenId(''); setAmount('1'); setPrice(''); setAllowedBuyer('');
       setTab('browse');
       load();
+      listLimit.refresh();
     } finally { setLoading(false); }
   };
 
   const purchase = async (l: Listing) => {
     if (!contracts.marketplace) return;
     setLoading(true);
+    if (!(await limitAllows('purchase'))) { setLoading(false); return; }
     const receipt = await execute(
       () => withSigner(contracts.marketplace)!.purchaseListing(l.id, { value: l.price }),
       {
@@ -279,6 +359,7 @@ function MarketplaceInner() {
       }
     );
     if (receipt) { setOpenListing(null); load(); }
+    buyLimit.refresh();
     setLoading(false);
   };
 
@@ -433,12 +514,16 @@ function MarketplaceInner() {
               <input className="form-input" type="text" placeholder={t('marketplace.create.buyerPlaceholder', 'Leave empty for public sale')} value={allowedBuyer} onChange={(e) => setAllowedBuyer(e.target.value)} />
             </div>
           </div>
-          <div className="mt-4 flex justify-center">
+          <div className="mt-4">
+            <LimitNotice status={listLimit.status} kind="list" />
+          </div>
+          <div className="flex justify-center">
             <button
               type="button"
+              data-testid="create-listing"
               className="btn-flat primary"
               onClick={createListing}
-              disabled={loading}
+              disabled={loading || !(canAct(listLimit.status) || listLimit.status.state === 'error')}
               style={{ background: 'var(--color-accent-eth)', borderColor: 'var(--color-accent-eth)', color: '#fff' }}
             >
               <Plus size={16} color="currentColor" />
@@ -489,6 +574,7 @@ function MarketplaceInner() {
           loading={loading}
           account={account}
           isWhitelisted={isWhitelisted}
+          buyStatus={buyLimit.status}
         />
       )}
     </>
@@ -506,8 +592,8 @@ function Stat({ Icon, label, value }: { Icon: (p: IconProps) => React.ReactEleme
   );
 }
 
-function ListingLightbox({ listing, onClose, onBuy, loading, account, isWhitelisted }: {
-  listing: Listing; onClose: () => void; onBuy: (l: Listing) => void; loading: boolean; account: string | undefined; isWhitelisted: boolean;
+function ListingLightbox({ listing, onClose, onBuy, loading, account, isWhitelisted, buyStatus }: {
+  listing: Listing; onClose: () => void; onBuy: (l: Listing) => void; loading: boolean; account: string | undefined; isWhitelisted: boolean; buyStatus: LimitStatus;
 }) {
   const { t } = useTranslation();
   const isOwner = listing.seller.toLowerCase() === account?.toLowerCase();
@@ -604,9 +690,13 @@ function ListingLightbox({ listing, onClose, onBuy, loading, account, isWhitelis
               {t('marketplace.notWhitelisted', 'This address must be on the whitelist to purchase. Admin or owner status alone is not enough — add the address via Admin → Whitelist → addToWhitelist.')}
             </div>
           ) : (
-            <button type="button" className="btn-flat primary w-full justify-center" onClick={() => onBuy(listing)} disabled={loading}>
-              {loading ? t('marketplace.buying', 'Buying…') : t('marketplace.buyNow', 'Buy now')}
-            </button>
+            <>
+              <LimitNotice status={buyStatus} kind="purchase" />
+              <button type="button" data-testid="buy-now" className="btn-flat primary w-full justify-center" onClick={() => onBuy(listing)}
+                disabled={loading || !(canAct(buyStatus) || buyStatus.state === 'error')}>
+                {loading ? t('marketplace.buying', 'Buying…') : t('marketplace.buyNow', 'Buy now')}
+              </button>
+            </>
           )}
         </div>
       </div>
