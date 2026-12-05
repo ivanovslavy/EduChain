@@ -8,8 +8,12 @@
  * in ivanovslavy/gembait). Needs the Inter font installed (fonts-inter) for
  * Latin + Cyrillic.
  *
- * Run: npm run og:build   (installs sharp with --no-save — kept out of the lockfile —
- *      then commit public/og/)
+ * Runs automatically as the first step of `npm run build` (so a new section or
+ * language gets its card without anyone remembering), then scripts/check-og.mjs
+ * fails the build if a sitemap page has no own card / the card is >100 KB / not
+ * 1200×630. Light by design: flat background + palette PNG (~20–60 KB) so
+ * WhatsApp shows the large preview instead of cropping it to a thumbnail.
+ * Manual: npm run og:build
  */
 import fs from 'fs';
 import path from 'path';
@@ -92,7 +96,7 @@ for (const lang of LANGS) {
     const e = seo[s] || seo.home;
     const title = s === 'home' ? e.title.replace(/^EduChain\s*[—-]\s*/, '') : e.title;
     const url = `educhain.gembait.com/${lang}${s === 'home' ? '' : `/${s}`}`;
-    await sharp(Buffer.from(card({ title, desc: e.description, url, badge: BADGE[lang] }))).png().toFile(path.join(OUT, lang, `${s}.png`));
+    await sharp(Buffer.from(card({ title, desc: e.description, url, badge: BADGE[lang] }))).png({ palette: true, colours: 128, compressionLevel: 9, effort: 10 }).toFile(path.join(OUT, lang, `${s}.png`));
     n++;
   }
 }

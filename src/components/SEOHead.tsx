@@ -8,7 +8,9 @@ const DEFAULT_TITLE = 'EduChain — Educational Blockchain Platform by GEMBA IT'
 const DEFAULT_DESC =
   'Safe, educational Web3 platform for young learners. Mint NFTs, earn GAME tokens, and trade on a curated marketplace — all on GembaBlockchain testnet. Built by GEMBA IT.';
 // Per page + language share card: public/og/<lang>/<section>.png (scripts/generate-og-images.mjs).
-const ogImageFor = (lang: string, section: string) => `${SITE_URL}/og/${lang}/${section}.png`;
+// ?v= busts chat-app preview caches; keep in step with OG_VERSION in static-server.cjs.
+const OG_VERSION = '2';
+const ogImageFor = (lang: string, section: string) => `${SITE_URL}/og/${lang}/${section}.png?v=${OG_VERSION}`;
 const LANGS = ['en', 'bg', 'es'] as const;
 const LOCALE: Record<string, string> = { en: 'en_US', bg: 'bg_BG', es: 'es_ES' };
 const KNOWN_SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings', 'about', 'contact', 'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'] as const;
@@ -105,6 +107,7 @@ export default function SEOHead({ title, description, page }: SEOHeadProps = {})
     setMeta('property', 'og:url', canonical);
     setMeta('property', 'og:locale', LOCALE[lang] || 'en_US');
     setMeta('property', 'og:image', OG_IMAGE);
+    setMeta('property', 'og:image:type', 'image/png');
     setMeta('property', 'og:image:width', '1200');
     setMeta('property', 'og:image:height', '630');
     setMeta('property', 'og:image:alt', fullTitle);

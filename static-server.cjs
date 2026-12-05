@@ -108,9 +108,14 @@ function loadTemplate(pathname = '') {
 }
 
 // Per page + language share card (scripts/generate-og-images.mjs), default otherwise.
+// ?v= busts the chat apps' preview cache when the cards change — bump it together
+// with OG_VERSION in src/components/SEOHead.tsx. scripts/check-og.mjs enforces it.
+const OG_VERSION = '2';
 function ogImageFor(lang, section) {
   const rel = `og/${lang}/${section}.png`;
-  return fs.existsSync(path.join(BUILD_DIR, rel)) ? `${SITE_URL}/${rel}` : `${SITE_URL}/og/educhain.png`;
+  return fs.existsSync(path.join(BUILD_DIR, rel))
+    ? `${SITE_URL}/${rel}?v=${OG_VERSION}`
+    : `${SITE_URL}/og/educhain.png?v=${OG_VERSION}`;
 }
 
 function escapeAttr(s) {
@@ -169,6 +174,7 @@ function renderIndexFor(pathname) {
   const ogImage = ogImageFor(lang, section);
   html = html.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${ogImage}$2`);
   html = html.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${ogImage}$2`);
+  html = html.replace(/(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${tEsc}$2`);
 
   return html;
 }
