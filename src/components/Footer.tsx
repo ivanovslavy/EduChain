@@ -21,7 +21,7 @@ export default function Footer() {
           <Link to={`/${lang}/philosophy`} style={{ color: 'var(--text-secondary)' }}>{t('nav.philosophy', 'Philosophy')}</Link>
           <Link to={`/${lang}/privacy`} style={{ color: 'var(--text-secondary)' }}>{t('nav.privacy', 'Privacy')}</Link>
           <Link to={`/${lang}/terms`} style={{ color: 'var(--text-secondary)' }}>{t('nav.terms', 'Terms')}</Link>
-          <a href="https://gembait.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }}>gembait.com</a>
+          <a href={`https://gembait.com/${['en', 'bg', 'es'].includes(lang) ? lang : 'en'}/products`} target="_blank" rel="noopener" style={{ color: 'var(--text-secondary)' }}>{t('footer.product', 'A GEMBA IT product')}</a>
         </nav>
 
         <span className="text-xs shrink-0" style={{ color: 'var(--text-tertiary)' }}>© {year} GEMBA IT</span>

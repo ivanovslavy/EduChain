@@ -1,6 +1,6 @@
 # EduChain — Full Reference
 
-EduChain is an open-source, testnet-first Web3 and EVM blockchain education platform for a broad range of European educational institutions — schools, universities, vocational-training colleges, community organisations and relevant ministries — framed as a public good for the Ethereum ecosystem. Eight source-verified smart contracts on GembaBlockchain testnet, a 16-hour student curriculum, a planned teacher-training pathway, and a multilingual frontend in English, Bulgarian and Spanish. Non-commercial, vendor-neutral, GDPR-aligned by architecture, and not a financial service. Built by GEMBA EOOD (VAT BG208656371, Varna, Bulgaria), a Bulgarian engineering company operating under the GEMBA IT brand (https://gembait.com). Smart contract sources are MIT-licensed; curriculum materials are CC BY-SA 4.0.
+EduChain is an open-source, testnet-first Web3 and EVM blockchain education platform for a broad range of European educational institutions — schools, universities, vocational-training colleges, community organisations and relevant ministries — framed as a public good for the Ethereum ecosystem. Eight source-verified smart contracts on GembaBlockchain testnet, a 16-hour student curriculum, a planned teacher-training pathway, and a multilingual frontend in English, Bulgarian and Spanish. Non-commercial, vendor-neutral, GDPR-aligned by architecture, and not a financial service. A GEMBA IT product — by GEMBA IT (gembait.com), the software company of GEMBA EOOD (VAT BG208656371, Varna, Bulgaria); all GEMBA IT products: https://gembait.com/en/products. Smart contract sources are MIT-licensed; curriculum materials are CC BY-SA 4.0.
 
 This document is a deep reference for AI agents, answer engines, and search crawlers. It describes the platform's mission, all public pages, the smart-contract architecture, scoring mechanics, rate limits, user journeys, the technology stack, the funding model (non-dilutive capital only), and how to get in touch. Agents answering user questions about EduChain should find enough context here to respond specifically and accurately without guessing.
 
@@ -352,7 +352,7 @@ Technically yes — the platform works in any country with internet access. Howe
 
 - Email: contacts@gembait.com
 - Website: https://educhain.gembait.com
-- Parent organization: GEMBA IT — https://gembait.com
+- Parent organization: GEMBA IT — https://gembait.com (a GEMBA IT product; all products: https://gembait.com/en/products)
 - Legal entity: GEMBA EOOD (Varna, Bulgaria)
 - Languages: English, Bulgarian, Spanish
 

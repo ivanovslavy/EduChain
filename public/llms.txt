@@ -98,6 +98,7 @@ Languages: English (en), Bulgarian (bg), Spanish (es). Replace `/en` with `/bg` 
 
 ## Built by
 
-GEMBA IT — https://gembait.com
-Parent company: GEMBA EOOD (Varna, Bulgaria)
+EduChain is a GEMBA IT product — by GEMBA IT (gembait.com).
+GEMBA IT — https://gembait.com · all GEMBA IT products: https://gembait.com/en/products
+Legal entity: GEMBA EOOD (Varna, Bulgaria)
 Contact: contacts@gembait.com

@@ -46,14 +46,10 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://gembait.com/#organization",
       "name": "GEMBA IT",
       "legalName": "GEMBA EOOD",
-      "url": "https://gembait.com",
-      "logo": "https://gembait.com/favicon.svg",
-      "sameAs": [
-        "https://github.com/ivanovslavy",
-        "https://www.linkedin.com/in/slavy-ivanov"
-      ]
+      "url": "https://gembait.com"
     }
     </script>
     <script type="application/ld+json">
@@ -61,12 +57,14 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "EduChain",
+      "alternateName": "Edu Chain",
       "applicationCategory": "EducationalApplication",
       "applicationSubCategory": "Web3 Education Platform",
       "operatingSystem": "Web Browser",
       "description": "EduChain is an open-source, testnet-first Web3 and EVM blockchain education platform for European educational institutions (schools, universities, vocational colleges, community organisations, ministries). Eight source-verified smart contracts on GembaBlockchain testnet, a 16-hour student curriculum, a planned teacher-training pathway, and a multilingual frontend. Free, non-commercial, vendor-neutral — a public good for the Ethereum ecosystem.",
       "url": "https://educhain.gembait.com",
-      "author": { "@type": "Organization", "name": "GEMBA IT", "url": "https://gembait.com" },
+      "author": { "@type": "Organization", "@id": "https://gembait.com/#organization", "name": "GEMBA IT", "legalName": "GEMBA EOOD", "url": "https://gembait.com" },
+      "publisher": { "@type": "Organization", "@id": "https://gembait.com/#organization", "name": "GEMBA IT", "legalName": "GEMBA EOOD", "url": "https://gembait.com" },
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock" },
@@ -79,9 +77,10 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "EduChain",
+      "alternateName": "Edu Chain",
       "url": "https://educhain.gembait.com",
       "inLanguage": ["en", "bg", "es"],
-      "publisher": { "@type": "Organization", "name": "GEMBA IT", "url": "https://gembait.com" }
+      "publisher": { "@type": "Organization", "@id": "https://gembait.com/#organization", "name": "GEMBA IT", "legalName": "GEMBA EOOD", "url": "https://gembait.com" }
     }
     </script>
     <script type="application/ld+json">
@@ -89,16 +88,11 @@
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
       "name": "EduChain",
-      "alternateName": "EduChain by GEMBA IT",
+      "alternateName": ["Edu Chain", "EduChain by GEMBA IT"],
       "description": "Open-source, testnet-first Web3 and EVM blockchain education platform for a broad range of European educational institutions — schools, universities, vocational-training colleges, community organisations and relevant ministries. Offers a 16-hour student curriculum, a planned teacher-training pathway, and classroom-ready smart contracts on GembaBlockchain testnet. Non-commercial and vendor-neutral — positioned as a public good for the Ethereum ecosystem and as a turnkey component for European and national education programmes (Erasmus+ KA220, Digital Europe, Horizon Europe, national recovery instruments).",
       "url": "https://educhain.gembait.com",
       "logo": "https://educhain.gembait.com/favicon.svg",
-      "parentOrganization": {
-        "@type": "Organization",
-        "name": "GEMBA IT",
-        "legalName": "GEMBA EOOD",
-        "url": "https://gembait.com"
-      },
+      "parentOrganization": { "@type": "Organization", "@id": "https://gembait.com/#organization", "name": "GEMBA IT", "legalName": "GEMBA EOOD", "url": "https://gembait.com" },
       "areaServed": {
         "@type": "Place",
         "name": "European Union"

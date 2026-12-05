@@ -5,7 +5,7 @@
   <!-- ==================== Home (priority 1.0) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en"/>
@@ -15,7 +15,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en"/>
@@ -25,7 +25,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en"/>
@@ -37,7 +37,7 @@
   <!-- ==================== Gallery (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/gallery</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/gallery"/>
@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/gallery</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/gallery"/>
@@ -57,7 +57,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/gallery</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/gallery"/>
@@ -69,7 +69,7 @@
   <!-- ==================== Marketplace (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/marketplace</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/marketplace"/>
@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/marketplace</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/marketplace"/>
@@ -89,7 +89,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/marketplace</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/marketplace"/>
@@ -101,7 +101,7 @@
   <!-- ==================== Token Shop (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/shop</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/shop"/>
@@ -111,7 +111,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/shop</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/shop"/>
@@ -121,7 +121,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/shop</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/shop"/>
@@ -133,7 +133,7 @@
   <!-- ==================== Leaderboard (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/leaderboard</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/leaderboard"/>
@@ -143,7 +143,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/leaderboard</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/leaderboard"/>
@@ -153,7 +153,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/leaderboard</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/leaderboard"/>
@@ -165,7 +165,7 @@
   <!-- ==================== Partnership (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/partnership</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/partnership"/>
@@ -175,7 +175,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/partnership</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/partnership"/>
@@ -185,7 +185,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/partnership</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/partnership"/>
@@ -197,7 +197,7 @@
   <!-- ==================== Ethereum Foundation (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/philosophy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/philosophy"/>
@@ -207,7 +207,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/philosophy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/philosophy"/>
@@ -217,7 +217,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/philosophy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/philosophy"/>
@@ -229,7 +229,7 @@
   <!-- ==================== Teachers (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/teachers</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/teachers"/>
@@ -239,7 +239,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/teachers</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/teachers"/>
@@ -249,7 +249,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/teachers</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/teachers"/>
@@ -261,7 +261,7 @@
   <!-- ==================== Curriculum (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/curriculum</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/curriculum"/>
@@ -271,7 +271,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/curriculum</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/curriculum"/>
@@ -281,7 +281,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/curriculum</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/curriculum"/>
@@ -293,7 +293,7 @@
   <!-- ==================== Demo (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/demo</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/demo"/>
@@ -303,7 +303,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/demo</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/demo"/>
@@ -313,7 +313,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/demo</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/demo"/>
@@ -325,7 +325,7 @@
   <!-- ==================== Faucet (priority 0.8) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/faucet</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/faucet"/>
@@ -335,7 +335,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/faucet</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/faucet"/>
@@ -345,7 +345,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/faucet</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/faucet"/>
@@ -357,7 +357,7 @@
   <!-- ==================== About (priority 0.9) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/about</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/about"/>
@@ -367,7 +367,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/about</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/about"/>
@@ -377,7 +377,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/about</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/about"/>
@@ -389,7 +389,7 @@
   <!-- ==================== Rankings (priority 0.8) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/rankings</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/rankings"/>
@@ -399,7 +399,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/rankings</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/rankings"/>
@@ -409,7 +409,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/rankings</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/rankings"/>
@@ -421,7 +421,7 @@
   <!-- ==================== Contact (priority 0.7) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/contact</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/contact"/>
@@ -431,7 +431,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/contact</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/contact"/>
@@ -441,7 +441,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/contact</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/contact"/>
@@ -453,7 +453,7 @@
   <!-- ==================== Privacy (priority 0.3) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/privacy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/privacy"/>
@@ -463,7 +463,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/privacy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/privacy"/>
@@ -473,7 +473,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/privacy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/privacy"/>
@@ -485,7 +485,7 @@
   <!-- ==================== Terms (priority 0.3) ==================== -->
   <url>
     <loc>https://educhain.gembait.com/en/terms</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/terms"/>
@@ -495,7 +495,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/terms</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/terms"/>
@@ -505,7 +505,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/terms</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/terms"/>
@@ -516,7 +516,7 @@
 
   <url>
     <loc>https://educhain.gembait.com/en/certificates</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/certificates"/>
@@ -526,7 +526,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/certificates</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/bg/certificates"/>
@@ -536,7 +536,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/certificates</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/es/certificates"/>
@@ -546,7 +546,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/en/verify</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/en/verify"/>
@@ -556,7 +556,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/bg/verify</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/bg/verify"/>
@@ -566,7 +566,7 @@
   </url>
   <url>
     <loc>https://educhain.gembait.com/es/verify</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://educhain.gembait.com/es/verify"/>

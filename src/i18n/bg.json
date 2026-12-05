@@ -102,7 +102,8 @@
     "more": "Още"
   },
   "footer": {
-    "tagline": "от GEMBA IT"
+    "tagline": "от GEMBA IT",
+    "product": "Продукт на GEMBA IT"
   },
   "wallet": {
     "connect": "Свържи",
