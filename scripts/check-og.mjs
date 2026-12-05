@@ -7,6 +7,8 @@
  *     absolute https:// on this site, with a ?v= cache-buster, twitter:image = og:image;
  *   - og:image:type / width / height that match the real file, og:image:alt, summary_large_image;
  *   - a file in dist/ that is PNG or JPEG, exactly 1200×630 and at most 100 KB.
+ * It also enforces the indexing rules (sitemap pages indexable; /admin and /verify/<serial>
+ * noindex in meta + X-Robots-Tag; aliases 301; no robots.txt Disallow for /admin).
  * Starts static-server.cjs on a free 127.0.0.1 port for the check and stops it.
  */
 import fs from 'fs';
@@ -98,6 +100,34 @@ try {
       errors.push(`${u}: og:image:width/height do not match the file (${info.w}×${info.h})`);
     }
   }
+  // Indexing rules (2026-12-05), checked against the same running server:
+  //  - every sitemap page is indexable (no noindex in meta or header);
+  //  - the admin panel and /verify/<serial> say noindex in BOTH meta robots and X-Robots-Tag;
+  //  - the aliases 301 to their real page instead of answering 200;
+  //  - robots.txt does not Disallow them (Google would never see the noindex).
+  for (const u of urls) {
+    const p = new URL(u).pathname.replace(/\/+$/, '') || '/';
+    const r = await fetch(`http://127.0.0.1:${port}${p}`, { redirect: 'manual' });
+    const html = await r.text();
+    if (/noindex/i.test(r.headers.get('x-robots-tag') || '') || /noindex/i.test(meta(html, 'name', 'robots') || '')) {
+      errors.push(`${u}: in the sitemap but marked noindex`);
+    }
+  }
+  for (const l of ['en', 'bg', 'es']) {
+    for (const p of [`/${l}/admin`, `/${l}/verify/TEST-SERIAL`]) {
+      const r = await fetch(`http://127.0.0.1:${port}${p}`, { redirect: 'manual' });
+      const html = await r.text();
+      if (r.status !== 200) errors.push(`${p}: HTTP ${r.status}, expected 200`);
+      if (!/noindex/i.test(r.headers.get('x-robots-tag') || '')) errors.push(`${p}: no X-Robots-Tag noindex`);
+      if (!/noindex/i.test(meta(html, 'name', 'robots') || '')) errors.push(`${p}: no <meta name="robots" content="noindex…">`);
+    }
+    for (const [from, to] of [[`/${l}/ethereum-foundation`, `/${l}/philosophy`], [`/${l}/home`, `/${l}`]]) {
+      const r = await fetch(`http://127.0.0.1:${port}${from}`, { redirect: 'manual' });
+      if (r.status !== 301 || r.headers.get('location') !== to) errors.push(`${from}: expected 301 -> ${to}, got ${r.status} ${r.headers.get('location') || ''}`);
+    }
+  }
+  const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf-8');
+  if (/^Disallow:\s*\/(?:(?:en|bg|es)\/)?admin/m.test(robots)) errors.push('robots.txt Disallows /admin — Google would never see its noindex');
 } finally {
   srv.kill();
 }

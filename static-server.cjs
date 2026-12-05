@@ -50,8 +50,6 @@ const KNOWN_SECTIONS = new Set([
   // 2026-10-31: without these two, /en/certificates and /en/verify/<serial> would be hard 404s —
   // this Set, not the one in SEOHead.tsx, is what decides 200 vs 404 for a server-rendered path.
   'certificates', 'verify',
-  'home',
-  'ethereum-foundation',
   'admin',
   'gallery',
   'marketplace',
@@ -69,6 +67,21 @@ const KNOWN_SECTIONS = new Set([
   'terms',
   'philosophy',
 ]);
+
+// 2026-12-05: aliases are NOT pages. They 301 to the real page (one URL per page), so
+// Google drops them instead of indexing a duplicate. `ethereum-foundation` is the old
+// address of /philosophy (App.tsx only redirected it in the browser, the server said 200);
+// `home` is the language root itself.
+const REDIRECT_SECTIONS = { 'ethereum-foundation': 'philosophy', home: '' };
+
+// 2026-12-05: pages that must never be in a search index, said BOTH ways Google reads:
+// <meta name="robots" content="noindex, nofollow"> in the HTML and an X-Robots-Tag header.
+// Deliberately NOT a robots.txt Disallow — a disallowed URL is never fetched, so Google
+// never sees the noindex and keeps the URL in the index from links alone.
+//   /<lang>/admin           the contract admin panel (access is enforced on-chain; this is SEO only)
+//   /<lang>/verify/<serial> one person's certificate (name, score) — the /verify form stays indexed
+const NOINDEX_RE = /^\/(?:(?:en|bg|es)\/)?(?:admin(?:\/|$)|verify\/[^/]+)/;
+const NOINDEX_ROBOTS = 'noindex, nofollow';
 
 // --- i18n seo.<section>.{title,description} (loaded once at startup) --------
 const I18N = {};
@@ -151,6 +164,9 @@ function renderIndexFor(pathname) {
   const dEsc = escapeAttr(fullDesc);
 
   html = html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
+  if (NOINDEX_RE.test(pathname)) {
+    html = html.replace(/(<meta name="robots" content=")[^"]*(")/, `$1${NOINDEX_ROBOTS}$2`);
+  }
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${fullTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`);
   html = html.replace(/(<meta name="description" content=")[^"]*(")/, `$1${dEsc}$2`);
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`);
@@ -213,6 +229,11 @@ function sendRewrittenIndex(res, pathname) {
 // Prerendered files are served only through the route logic below (head rewritten
 // per URL). A direct /en/about/index.html would be a duplicate URL -> 301 to /en/about.
 app.use((req, res, next) => {
+  if (NOINDEX_RE.test(req.path)) res.set('X-Robots-Tag', NOINDEX_ROBOTS);
+  return next();
+});
+
+app.use((req, res, next) => {
   const m = /^\/((?:en|bg|es)(?:\/[a-z-]+)?)\/index\.html$/.exec(req.path);
   if (m) return res.redirect(301, `/${m[1]}`);
   return next();
@@ -262,13 +283,26 @@ app.use((req, res) => {
   //    became an indexable phantom URL. (2026-08-13)
   if (SUPPORTED_LANGS.includes(first)) {
     const section = segments[1];
-    if (!section || KNOWN_SECTIONS.has(section)) {
+    if (section && Object.hasOwn(REDIRECT_SECTIONS, section) && segments.length === 2) {
+      const to = REDIRECT_SECTIONS[section];
+      return res.redirect(301, to ? `/${first}/${to}` : `/${first}`);
+    }
+    // One segment after the locale is a page; the only deeper route in App.tsx is
+    // verify/:serial. /en/gallery/<anything> used to be a 200 phantom (2026-12-05).
+    const deepOk = segments.length === 3 && section === 'verify';
+    if (!section || (KNOWN_SECTIONS.has(section) && (segments.length === 2 || deepOk))) {
       return sendRewrittenIndex(res, pathname);
     }
     return sendIndex(res, 404);
   }
 
-  // 3. Language-less but a known section -> 301 into the default locale,
+  // 3. Language-less alias -> straight to the real page (no redirect chain).
+  if (Object.hasOwn(REDIRECT_SECTIONS, first) && segments.length === 1) {
+    const to = REDIRECT_SECTIONS[first];
+    return res.redirect(301, to ? `/en/${to}` : '/en');
+  }
+
+  // 3b. Language-less but a known section -> 301 into the default locale,
   //    preserving the full sub-path (e.g. /gallery -> /en/gallery).
   if (KNOWN_SECTIONS.has(first)) {
     const rest = segments.join('/');

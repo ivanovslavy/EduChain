@@ -12,6 +12,12 @@ const DEFAULT_DESC =
 const OG_VERSION = '2';
 const ogImageFor = (lang: string, section: string) => `${SITE_URL}/og/${lang}/${section}.png?v=${OG_VERSION}`;
 const LANGS = ['en', 'bg', 'es'] as const;
+// Same rule as NOINDEX_RE in static-server.cjs (which also sends X-Robots-Tag): the admin
+// panel and one person's certificate (/verify/<serial>) are never indexed. Kept in step on
+// client-side navigation so a page that is indexable gets its normal robots value back.
+const NOINDEX_RE = /^\/(?:(?:en|bg|es)\/)?(?:admin(?:\/|$)|verify\/[^/]+)/;
+const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1';
+const ROBOTS_NOINDEX = 'noindex, nofollow';
 const LOCALE: Record<string, string> = { en: 'en_US', bg: 'bg_BG', es: 'es_ES' };
 const KNOWN_SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings', 'about', 'contact', 'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'] as const;
 
@@ -95,6 +101,7 @@ export default function SEOHead({ title, description, page }: SEOHeadProps = {})
     document.documentElement.lang = lang;
 
     setMeta('name', 'description', fullDesc);
+    setMeta('name', 'robots', NOINDEX_RE.test(pathname) ? ROBOTS_NOINDEX : ROBOTS_INDEX);
     setLink('canonical', canonical);
 
     LANGS.forEach((l) => setLink('alternate', `${SITE_URL}${swapLang(pathname, l)}`, l));

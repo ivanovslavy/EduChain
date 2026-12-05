@@ -215,7 +215,7 @@ EduChain runs on testnet, but it enforces production-style safeguards so that le
 - **Nothing is held for the user.** The platform never holds funds or tokens; a student's test wallet is always their own.
 - **Testnet only.** Nothing is ever deployed to a live production network. Any testnet GMB or tokens on the platform carry no real-world value, which eliminates scam/phishing exposure for young users.
 - **Open-source client.** The frontend is auditable; the contracts are verified on GembaScan.
-- **Admin page disallowed in robots.txt.** Crawlers are asked not to index admin routes.
+- **Admin page is noindex.** The admin routes send `noindex, nofollow` (meta robots and X-Robots-Tag), so search engines do not index them.
 
 ---
 
