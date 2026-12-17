@@ -8,7 +8,7 @@ import ThemeToggle from './ThemeToggle';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useWeb3 } from '../context/Web3Context';
 import {
-  HomeIcon, GalleryIcon, ShopIcon, MarketplaceIcon, LeaderboardIcon,
+  HomeIcon, GalleryIcon, ShopIcon, MarketplaceIcon, LeaderboardIcon, ClassroomIcon,
   FaucetIcon, AboutIcon, ContactIcon, AdminIcon, PartnershipIcon, TeachersIcon, CurriculumIcon, DemoIcon, type IconProps, CertificateIcon } from './icons';
 
 type NavIcon = (p: IconProps) => React.ReactElement;
@@ -44,6 +44,7 @@ export default function Navbar() {
     { to: `/${lang}/shop`, label: t('nav.shop', 'Shop'), Icon: ShopIcon },
     { to: `/${lang}/marketplace`, label: t('nav.marketplace', 'Marketplace'), Icon: MarketplaceIcon },
     { to: `/${lang}/leaderboard`, label: t('nav.leaderboard', 'Leaderboard'), Icon: LeaderboardIcon },
+    { to: `/${lang}/classrooms`, label: t('nav.classrooms', 'Classrooms'), Icon: ClassroomIcon },
     { to: `/${lang}/faucet`, label: t('nav.faucet', 'Faucet'), Icon: FaucetIcon },
   ];
 

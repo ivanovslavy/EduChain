@@ -1,6 +1,6 @@
 # EduChain — Smart Contracts
 
-Hardhat project holding the eight Solidity contracts that power the [EduChain](https://educhain.gembait.com) platform. All contracts are deployed on the GembaBlockchain testnet (chain ID 821207).
+Hardhat project holding the nine Solidity contracts that power the [EduChain](https://educhain.gembait.com) platform. All contracts are deployed on the GembaBlockchain testnet (chain ID 821207).
 
 Part of [EduChain](../README.md) — an open-source public good for Ethereum education. For the platform overview, curriculum, and funding context, see the [root README](../README.md).
 
@@ -59,6 +59,7 @@ Deployment output is written to `deployed/latest.json` and to a timestamped snap
 | `TrackingContract.sol` | Aggregates per-address activity (buys, mints, trades) and exposes leaderboard queries. |
 | `ETHFaucet.sol` | Drip faucet — sends 0.05 testnet GMB per claim, with a 24-hour cooldown per address. |
 | `CertificateRegistry.sol` | Course certificates: a soulbound ERC-721 plus a public registry. Transfers and approvals revert. Only a hash of the certificate is stored on-chain — no personal data. Two separated keys: a hot `issuer` that may only `issue()`, and a cold `owner` that may revoke. |
+| `ClassroomRegistry.sol` | Classrooms: an educator (Whitelist admin, not blacklisted) creates one and the contract draws a six-digit number that is never reused; learners (only whitelisted) are added in batches of up to 100, at most 200 per classroom, and can always leave. Stores only addresses — no names, no free text, no value. Points are not computed here: the ranking reads `TrackingContract.getEntriesBatch`. `Ownable2Step`, renounce disabled. |
 
 All contracts compile with:
 

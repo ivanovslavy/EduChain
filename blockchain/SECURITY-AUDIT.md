@@ -432,3 +432,46 @@ Other findings of that review, recorded for the owner's decision: owner powers i
 can whitelist unlimited addresses (faucet sybil), a blacklisted seller's old listings still sell, and
 the certificate hash recipe (server side) has no field separator or salt.
 
+
+## 11. ClassroomRegistry — added and audited 2026-12-17
+
+**What it is.** Classrooms: an educator groups learners' wallets into a classroom and the class gets
+its own ranking next to the global leaderboard. The registry stores only *who is in which
+classroom*; it computes no points — the ranking reads `TrackingContract.getEntriesBatch(members)`,
+so the formula is the global one and **none of the eight existing contracts was changed**.
+
+**Design decisions, each a security property:**
+
+| Property | How it is enforced |
+|---|---|
+| No personal data on-chain | A classroom is a **number** drawn by the contract (six digits, 100000–999999, never reused). No mutating function takes a `string` or `bytes` — asserted by a test over the ABI. |
+| Teacher role cannot drift from the Whitelist | `isTeacher = Whitelist.isAdmin && !Whitelist.isBlacklisted`, read live on every call (A4 mirrored). Revoking or blacklisting a teacher in the Whitelist revokes the classroom rights at once. |
+| Isolation between teachers | A teacher manages only classrooms they created or were handed; the owner can moderate any and hand one over. |
+| Consent | Only currently whitelisted learners can be added; a learner can always leave on their own (archived or not, whitelisted or not). |
+| No funds, no reentrancy surface | No payable function, no `receive`/`fallback` (plain value and unknown calls revert). The only external calls are `view` calls to the immutable Whitelist. |
+| Bounded gas | Batches ≤ 100, classroom ≤ 200 (two `getEntriesBatch` calls of 100), pages ≤ 200; the number draw retries at most 32 times, then reverts (`NoFreeNumber`) instead of looping. |
+| Governance | `Ownable2Step`; `renounceOwnership` reverts — the moderator of last resort must always exist. Not upgradeable, no `delegatecall`, no `selfdestruct`. |
+
+**The number is pseudo-random on purpose, not a secret.** It hashes `prevrandao`, the previous
+block hash, the caller, a contract-wide nonce and the attempt index; two classrooms created in the
+same block by the same teacher differ (tested). Predicting it gives nothing: membership is public
+anyway and joining is done by the teacher, never by knowing the number.
+
+**Evidence:**
+- Hardhat **46** new tests (`test/12-classrooms.test.js`; suite total **182/182**): roles, A4,
+  isolation, consent, limits (201st member reverts the batch), pagination, two-step ownership,
+  no value, forced collisions through a test-only harness (`contracts/test/ClassroomRegistryHarness.sol`),
+  the ranking equal to the global entry for every member, and a 150-step random-operation invariant.
+- Foundry **10/10**: 6 fuzz properties × 10 000 runs, 4 invariants × 256 runs × 50 calls (indexes
+  agree both ways, one teacher listing per classroom, numbers six-digit and unique, bounded and no value).
+- Slither: 4 detector classes, all by design — `weak-prng` (identifier, not a secret, see above),
+  `unused-return` on `EnumerableSet.add/remove` (always true by construction; proven by the invariants),
+  `calls-loop` (view calls to the immutable Whitelist), `pragma` (OpenZeppelin's own ranges).
+- Mythril: **0 issues**.
+- e2e on a fork of GembaBlockchain against the **real** Whitelist and TrackingContract and real
+  learners (`scripts/e2e-classrooms-fork.cjs`, 27/27), and in a real browser on the fork
+  (`tests/e2e/classrooms.fork.mjs`, 24/24: create → add with junk input → ranking → remove → archive →
+  reopen → learner sees and leaves → another teacher cannot manage → outsider gated).
+
+**Deployed 2026-12-17:** `ClassroomRegistry` `0xF86114076D484dF06AC6c6A2e21342F5941F4e2E`
+(tx `0x22c99613…8550`), owner = the deployer, verified on GembaScan.

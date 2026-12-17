@@ -118,6 +118,17 @@
       "blockNumber": 4704701,
       "type": "soulbound ERC-721 + public registry — course certificates; only a content HASH on-chain, no personal data",
       "verified": "https://testnet.gembascan.io/address/0x88f09c990E75958A84c4920a6AA03587Aa2DBdF4#code"
+    },
+    "ClassroomRegistry": {
+      "address": "0xF86114076D484dF06AC6c6A2e21342F5941F4e2E",
+      "args": [
+        "0x76D8ddb79F91df2FB494Ef5375A67F778860AcFE",
+        "0x5578c75F22dE0bf1caA4BdD46BA28406C696a5dC"
+      ],
+      "txHash": "0x22c9961348684c198b0a6350b777870d76cfbd16bde95e2de7340c0b42dc8550",
+      "blockNumber": 6459114,
+      "type": "classrooms — six-digit numbered groups of learner addresses; ranking read from TrackingContract.getEntriesBatch; no personal data, no value",
+      "verified": "https://testnet.gembascan.io/address/0xF86114076D484dF06AC6c6A2e21342F5941F4e2E#code"
     }
   },
   "configuration": {

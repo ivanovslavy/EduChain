@@ -2,16 +2,16 @@
 
 > Open-source, testnet-first Web3 and EVM blockchain education platform for European educational institutions — schools, universities, vocational-training colleges, community organisations and relevant ministries. An Ethereum public good built by GEMBA IT — MIT-licensed contracts, CC BY-SA curriculum, vendor-neutral, non-commercial.
 
-EduChain teaches Web3 through hands-on, classroom-ready interactions with a real Ethereum network. Eight production-grade, source-verified smart contracts on GembaBlockchain, a 16-hour student curriculum, a planned teacher-training pathway, and a multilingual frontend (en / bg / es). Every interaction is a real Ethereum transaction — real gas, real mempool, real GembaScan visibility — only the value is notional. No personal data is collected for user profiles — the self-service exam certificate is the one exception, with a stated retention period. GDPR-aligned by architecture, and not a financial service. Designed simultaneously for Ethereum Foundation programmes (ESP, Academic Grants, Public Goods, Devcon) and EU/national instruments (Erasmus+ KA220, Digital Europe, Horizon Europe, ESF+, RRF, ERDF, national recovery plans). The applicable programme depends on the specific type of institution and project design.
+EduChain teaches Web3 through hands-on, classroom-ready interactions with a real Ethereum network. Nine production-grade, source-verified smart contracts on GembaBlockchain, a 16-hour student curriculum, a planned teacher-training pathway, and a multilingual frontend (en / bg / es). Every interaction is a real Ethereum transaction — real gas, real mempool, real GembaScan visibility — only the value is notional. No personal data is collected for user profiles — the self-service exam certificate is the one exception, with a stated retention period. GDPR-aligned by architecture, and not a financial service. Designed simultaneously for Ethereum Foundation programmes (ESP, Academic Grants, Public Goods, Devcon) and EU/national instruments (Erasmus+ KA220, Digital Europe, Horizon Europe, ESF+, RRF, ERDF, national recovery plans). The applicable programme depends on the specific type of institution and project design.
 
 ## URLs
 
 - Home: https://educhain.gembait.com/en
-  — Landing page framed for European educational institutions, teachers and learners. Safety-first Web3 education on GembaBlockchain testnet. Live on-chain stats (registered users, NFTs minted, GAME supply, 8 verified contracts), four pillars of safety (testnet-only, whitelist, daily limits, no personal-data collection for user profiles), three audience pathways (institutions / teachers / students), trust & transparency (MIT/Creative Commons, verified contracts, not a financial service, GDPR-aligned).
+  — Landing page framed for European educational institutions, teachers and learners. Safety-first Web3 education on GembaBlockchain testnet. Live on-chain stats (registered users, NFTs minted, GAME supply, 9 verified contracts), four pillars of safety (testnet-only, whitelist, daily limits, no personal-data collection for user profiles), three audience pathways (institutions / teachers / students), trust & transparency (MIT/Creative Commons, verified contracts, not a financial service, GDPR-aligned).
 - Demo: https://educhain.gembait.com/en/demo
   — Visual demonstration page with video walkthrough, 5-step user journey breakdown, and 10 screenshots from the live platform.
 - About: https://educhain.gembait.com/en/about
-  — Technical architecture, 8 smart contracts on GembaBlockchain, three-layer security model (whitelist + rate limiting + testnet isolation), tech stack, open-source licensing, regulatory position (not a financial service).
+  — Technical architecture, 9 smart contracts on GembaBlockchain, three-layer security model (whitelist + rate limiting + testnet isolation), tech stack, open-source licensing, regulatory position (not a financial service).
 - Partnership: https://educhain.gembait.com/en/partnership
   — Strategic partnership information for schools, universities, vocational colleges, community organisations, NGOs and ministries. Open to various forms of collaboration — pilot projects, joint applications to European programmes (Erasmus+ KA220, Digital Europe, Horizon Europe, national recovery instruments), or forking the platform for local needs. Benefits are conditional on the project design and any secured funding.
 - Philosophy: https://educhain.gembait.com/en/philosophy
@@ -34,6 +34,8 @@ EduChain teaches Web3 through hands-on, classroom-ready interactions with a real
   — Top 10 scorers plus current user. Scores computed on-chain by TrackingContract.
 - Full Rankings: https://educhain.gembait.com/en/rankings
   — Complete on-chain leaderboard with filters.
+- Classrooms: https://educhain.gembait.com/en/classrooms
+  — A ranking for one class next to the global one. An educator creates a classroom (the contract gives it a random six-digit number) and adds learners’ wallets; points come from TrackingContract with the same formula. No names on-chain; a learner can leave at any time.
 https://educhain.gembait.com/en/certificates
   The certificate exam: 20 questions drawn from a bank of 65 across five topics and three
   difficulty levels, one per screen, no going back. The e-mail is confirmed with a code before
@@ -54,7 +56,7 @@ Languages: English (en), Bulgarian (bg), Spanish (es). Replace `/en` with `/bg` 
 - Completely free to use — no fees for institutions, teachers or learners.
 - Designed for learners aged 12+ in schools, universities, vocational training and community settings.
 - Runs on GembaBlockchain testnet (chain ID 821207) — no real money ever at risk.
-- 8 smart contracts deployed and source-verified on GembaScan. Code licensed under MIT; curriculum under Creative Commons BY-SA 4.0.
+- 9 smart contracts deployed and source-verified on GembaScan. Code licensed under MIT; curriculum under Creative Commons BY-SA 4.0.
 - GDPR-aligned: no user-profile database, no registration, no analytics, no profiling. Certificate data is the one exception, with a retention period. Access is wallet-only (pseudonymous public address).
 - Classified as an educational tool, not a financial service; GameToken and NFTs have no real-world exchange value.
 - Partnerships with a broad range of educational institutions (schools, universities, VET colleges, NGOs, ministries) through Erasmus+ KA220, Digital Europe, Horizon Europe, national recovery instruments and other programmes. The applicable programme depends on the institution type and project design.
@@ -87,7 +89,7 @@ Languages: English (en), Bulgarian (bg), Spanish (es). Replace `/en` with `/bg` 
 
 - Frontend: React 19, Vite, Tailwind CSS v4, TypeScript, i18next (en/bg/es)
 - Web3: wagmi v3, viem 2, ethers 6
-- Contracts: Solidity 0.8.x on GembaBlockchain — Whitelist, GameToken (ERC-20), GameNFTPredefined (ERC-721), GameNFTCustom (ERC-721), TokenMarketplace, TrackingContract, ETHFaucet, CertificateRegistry (soulbound ERC-721)
+- Contracts: Solidity 0.8.x on GembaBlockchain — Whitelist, GameToken (ERC-20), GameNFTPredefined (ERC-721), GameNFTCustom (ERC-721), TokenMarketplace, TrackingContract, ETHFaucet, CertificateRegistry (soulbound ERC-721), ClassroomRegistry (classrooms: six-digit numbered groups of learner wallets, each with its own ranking)
 
 ## Educational use cases
 

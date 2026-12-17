@@ -56,6 +56,7 @@ const KNOWN_SECTIONS = new Set([
   'shop',
   'faucet',
   'leaderboard',
+  'classrooms',
   'rankings',
   'about',
   'contact',

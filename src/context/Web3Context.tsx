@@ -14,6 +14,7 @@ import TokenMarketplaceABI from '../contracts/abis/TokenMarketplace.json';
 import TrackingContractABI from '../contracts/abis/TrackingContract.json';
 import ETHFaucetABI from '../contracts/abis/ETHFaucet.json';
 import CertificateRegistryABI from '../contracts/abis/CertificateRegistry.json';
+import ClassroomRegistryABI from '../contracts/abis/ClassroomRegistry.json';
 
 interface Contracts {
   whitelist: Contract | null;
@@ -24,6 +25,7 @@ interface Contracts {
   trackingContract: Contract | null;
   ethFaucet: Contract | null;
   certificateRegistry: Contract | null;
+  classroomRegistry: Contract | null;
 }
 
 interface Web3ContextValue {
@@ -59,6 +61,7 @@ const emptyContracts: Contracts = {
   whitelist: null, gameToken: null, gameNFTPredefined: null,
   gameNFTCustom: null, marketplace: null, trackingContract: null, ethFaucet: null,
   certificateRegistry: null,
+  classroomRegistry: null,
 };
 
 const Web3Context = createContext<Web3ContextValue | null>(null);
@@ -141,6 +144,10 @@ export function Web3Provider({ children }: { children: ReactNode }) {
         // a tree without it must still work: `null` rather than a Contract on a bad address.
         certificateRegistry: addresses.certificateRegistry
           ? new Contract(addresses.certificateRegistry, (CertificateRegistryABI as any).abi, runner as any)
+          : null,
+        // 2026-12-17 — classrooms. Same rule: no address yet → null, never a Contract on a bad address.
+        classroomRegistry: (addresses as Record<string, string>).classroomRegistry
+          ? new Contract((addresses as Record<string, string>).classroomRegistry, (ClassroomRegistryABI as any).abi, runner as any)
           : null,
       };
     } catch (e) {

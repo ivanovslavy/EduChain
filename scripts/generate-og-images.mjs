@@ -24,7 +24,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'og');
 const LANGS = ['en', 'bg', 'es'];
 // Must match KNOWN_SECTIONS in src/components/SEOHead.tsx (+ home).
-const SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings', 'about', 'contact',
+const SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'classrooms', 'rankings', 'about', 'contact',
   'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'];
 
 const BG = '#0a0e1a', PANEL = '#151b2e', T1 = '#e8e9ed', T2 = '#9ba1b4', T3 = '#5e6472';

@@ -87,7 +87,7 @@ EduChain combines a safe sandbox environment with production-grade tooling.
 
 ### Smart Contract Ecosystem
 
-EduChain follows a testnet-first, risk-free deployment model. The platform consists of eight production-grade, immutable smart contracts, all deployed to GembaBlockchain testnet and verified on GembaScan, with full source code and compiled ABIs published in this repository. Contracts are written in Solidity 0.8.28, use OpenZeppelin v5 libraries, and target the Cancun EVM. They use custom errors instead of revert strings for gas efficiency and machine-readable error handling.
+EduChain follows a testnet-first, risk-free deployment model. The platform consists of nine production-grade, immutable smart contracts, all deployed to GembaBlockchain testnet and verified on GembaScan, with full source code and compiled ABIs published in this repository. Contracts are written in Solidity 0.8.28, use OpenZeppelin v5 libraries, and target the Cancun EVM. They use custom errors instead of revert strings for gas efficiency and machine-readable error handling.
 
 **Whitelist.** The access control registry. Maintains separate sets of whitelisted users, blacklisted users, and administrators. Every downstream contract queries this registry before allowing a user action. Uses OpenZeppelin's EnumerableSet for O(1) membership checks and gap-free pagination.
 
@@ -104,6 +104,8 @@ EduChain follows a testnet-first, risk-free deployment model. The platform consi
 **ETHFaucet (v3, 2026-11-30).** Claims go only through the EduChain backend: the student signs a free message, passes Turnstile, and the backend relayer calls `claimFor` and pays the gas. Distributes testnet GMB to whitelisted users. Per-user cooldown enforced in seconds. Contract-level ceilings prevent accidental misconfiguration: claim amounts cannot exceed one GMB and cooldown cannot exceed one week.
 
 **CertificateRegistry** (added 2026-10-31). Course certificates, as a soulbound ERC-721 plus a public registry. Transfers and approvals are refused at the contract level: a diploma that can be sold certifies nothing. What is stored on-chain is a 32-byte hash of the certificate's contents, the date, the score and whether it has been revoked — and nothing else. **No personal data of any kind is written to the chain**, because a public chain is permanent and world-readable and a name written into it could never be corrected or erased. The readable fields live in EduChain's own database and on the PDF, where they can be. Two keys, deliberately separated: a hot `issuer` key on the server whose only power is `issue()`, and the cold `owner` key — not on the server — which is the only one that can revoke. See [`docs/certificates.md`](docs/certificates.md).
+
+**ClassroomRegistry** (added 2026-12-17). Classrooms: an educator creates one, the contract gives it a pseudo-random six-digit number, and the educator adds learners' wallets; the class then has its own ranking on `/classrooms` next to the global leaderboard. The registry stores only who is in which classroom — the points are read from the unchanged TrackingContract with `getEntriesBatch(members)`, so no existing contract was modified. No names or free text on-chain, no value held, bounded loops, two-step ownership that cannot be renounced; a learner can always leave.
 
 ### The server tier
 
@@ -167,7 +169,7 @@ The live platform is available at [educhain.gembait.com](https://educhain.gembai
 
 ## Smart Contract Addresses
 
-All eight contracts are deployed and source-verified on **GembaBlockchain testnet (chain id 821207)**.
+All nine contracts are deployed and source-verified on **GembaBlockchain testnet (chain id 821207)**.
 Every address below is read from `src/contracts/addresses.json`, which is the file the application
 itself loads — so this table cannot drift from what the site uses without the site breaking too.
 
@@ -181,9 +183,10 @@ itself loads — so this table cannot drift from what the site uses without the 
 | TrackingContract | [`0x9f5349e8514726b394fDEcEf16C1E8122f909397`](https://testnet.gembascan.io/address/0x9f5349e8514726b394fDEcEf16C1E8122f909397#code) | Points, ranks and the leaderboard. |
 | ETHFaucet | [`0xd2e6d54aa0597992fb1945f7d97EFA817AB79700`](https://testnet.gembascan.io/address/0xd2e6d54aa0597992fb1945f7d97EFA817AB79700#code) | v3: 0.05 GMB per 24 hours to whitelisted users, sent by the EduChain backend relayer (it pays the gas — a new 0-GMB wallet works); global cap 5 GMB/day; pausable. |
 | CertificateRegistry | [`0x88f09c990E75958A84c4920a6AA03587Aa2DBdF4`](https://testnet.gembascan.io/address/0x88f09c990E75958A84c4920a6AA03587Aa2DBdF4#code) | Course certificates: a soulbound ERC-721 plus a public registry. Only a HASH of the certificate is stored on-chain — no personal data. |
+| ClassroomRegistry | [`0xF86114076D484dF06AC6c6A2e21342F5941F4e2E`](https://testnet.gembascan.io/address/0xF86114076D484dF06AC6c6A2e21342F5941F4e2E#code) | Classrooms: six-digit numbered groups of learner wallets; the ranking is read from TrackingContract. No names, no value. |
 
 Deployer / owner: [`0x5578c75F22dE0bf1caA4BdD46BA28406C696a5dC`](https://testnet.gembascan.io/address/0x5578c75F22dE0bf1caA4BdD46BA28406C696a5dC)
-Core stack deployed 2026-08-02; CertificateRegistry deployed 2026-10-31.
+Core stack deployed 2026-08-02; CertificateRegistry deployed 2026-10-31; ClassroomRegistry deployed 2026-12-17.
 Explorer: <https://testnet.gembascan.io>
 
 > **This is a testnet.** The GMB used for gas has no monetary value and neither do the tokens and

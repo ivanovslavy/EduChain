@@ -20,13 +20,14 @@ import TokenMarketplaceABI from '../contracts/abis/TokenMarketplace.json';
 import TrackingContractABI from '../contracts/abis/TrackingContract.json';
 import ETHFaucetABI from '../contracts/abis/ETHFaucet.json';
 import CertificateRegistryABI from '../contracts/abis/CertificateRegistry.json';
+import ClassroomRegistryABI from '../contracts/abis/ClassroomRegistry.json';
 import AdminCertificates from '../certificates/AdminCertificates';
 
 const ETHERSCAN = `${EXPLORER_URL}/address/`;
 
 type ContractKey =
   | 'whitelist' | 'gameToken' | 'gameNFTPredefined' | 'gameNFTCustom'
-  | 'marketplace' | 'trackingContract' | 'ethFaucet' | 'certificateRegistry';
+  | 'marketplace' | 'trackingContract' | 'ethFaucet' | 'certificateRegistry' | 'classroomRegistry';
 
 interface ContractDef {
   key: ContractKey;
@@ -54,6 +55,8 @@ const CONTRACT_DEFS: ContractDef[] = [
     descKey: 'admin.desc.ethFaucet', descFallback: 'Dispenses 0.05 GMB every 24h to whitelisted users.' },
   { key: 'certificateRegistry', label: 'CertificateRegistry', abi: CertificateRegistryABI, icon: AcademicCapIcon,
     descKey: 'admin.desc.certificateRegistry', descFallback: 'Course certificates: soulbound tokens plus a public registry. Only a hash is stored on-chain.' },
+  { key: 'classroomRegistry', label: 'ClassroomRegistry', abi: ClassroomRegistryABI, icon: UserGroupIcon,
+    descKey: 'admin.desc.classroomRegistry', descFallback: 'Classrooms: six-digit numbered groups of learner wallets. The ranking is read from TrackingContract.' },
 ];
 
 const READ_CATEGORIES: Array<{ key: string; labelKey: string; labelFallback: string; match: (name: string) => boolean }> = [

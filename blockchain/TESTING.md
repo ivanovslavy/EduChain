@@ -292,3 +292,28 @@ is easy to get wrong: `sqlite3_close()` checkpoints the WAL on the **last** conn
 regardless of `wal_autocheckpoint`, so a test that closes its writer before copying will "prove"
 that a byte-wise copy is safe. The writer has to stay open, which is also the state the live file
 is permanently in, because `educhain-api` holds it.
+
+## 7. Classrooms (added 2026-12-17)
+
+```bash
+npx hardhat test test/12-classrooms.test.js                     # 46 tests
+forge test --match-path 'test-forge/*Classroom*'                 # 6 fuzz x 10 000 + 4 invariants
+slither contracts/ClassroomRegistry.sol --solc-remaps "@openzeppelin/=node_modules/@openzeppelin/" --exclude-dependencies
+# Mythril (the pip build does not install on Python 3.14 — use the image, with our solc in its cache):
+docker run --rm -v <dir with solc-v0.8.28>:/home/mythril/.solcx -v "$PWD":/src:ro -w /src mythril/myth \
+  analyze contracts/ClassroomRegistry.sol --solc-json myth-solc.json --solv 0.8.28
+```
+
+End-to-end on a fork of GembaBlockchain (the real Whitelist, TrackingContract and learners):
+
+```bash
+anvil --fork-url https://rpc1.gembascan.io --port 8546
+IMPERSONATE=1 RPC_URL=http://127.0.0.1:8546 RECORD=/tmp/cls.json node scripts/deploy-classrooms.cjs   # prints REGISTRY
+REGISTRY=0x… RPC_URL=http://127.0.0.1:8546 node scripts/e2e-classrooms-fork.cjs                       # 27 checks
+# browser: build the site with VITE_RPC_URLS=http://127.0.0.1:8546 and classroomRegistry=REGISTRY, `vite preview`,
+REGISTRY=0x… PLAYWRIGHT=…/playwright/index.mjs node ../tests/e2e/classrooms.fork.mjs                    # 24 checks
+```
+
+What the tests defend is listed at the top of `test/12-classrooms.test.js` and in SECURITY-AUDIT.md §11.
+Test-only: `contracts/test/ClassroomRegistryHarness.sol` replaces the random draw to force collisions.
+

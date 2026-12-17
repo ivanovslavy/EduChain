@@ -15,7 +15,7 @@ export const LANGS = ['en', 'bg', 'es'] as const;
 // Indexable sections (the sitemap). '' = the language home page.
 export const SECTIONS = [
   '', 'about', 'partnership', 'philosophy', 'teachers', 'curriculum', 'demo', 'contact',
-  'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings',
+  'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'classrooms', 'rankings',
   'certificates', 'verify', 'privacy', 'terms',
 ];
 

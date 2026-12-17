@@ -1,4 +1,4 @@
-import { Shield, Coins, Image as ImageIcon, Palette, Store, BarChart3, Droplet, Wallet, Trophy, Home as HomeLucide, LayoutGrid, ShoppingCart, Award, Info, Mail, Settings, Handshake, GraduationCap, BookOpen, FileText, Sparkles, Network, Cpu, Layers, ScrollText, PlayCircle, Hexagon, Compass, type LucideProps, BadgeCheck } from 'lucide-react';
+import { Shield, Coins, Image as ImageIcon, Palette, Store, BarChart3, Droplet, Wallet, Trophy, Home as HomeLucide, LayoutGrid, ShoppingCart, Award, Info, Mail, Settings, Handshake, GraduationCap, BookOpen, FileText, Sparkles, Network, Cpu, Layers, ScrollText, PlayCircle, Hexagon, Compass, type LucideProps, BadgeCheck, School } from 'lucide-react';
 
 export interface IconProps {
   size?: number;
@@ -22,6 +22,7 @@ const SEMANTIC = {
   gallery: 'var(--color-accent-nft-pre)',
   shop: 'var(--color-accent-game)',
   leaderboard: 'var(--color-accent-points)',
+  classrooms: 'var(--color-accent-points)',
   about: 'var(--color-accent-info)',
   contact: 'var(--color-accent-eth)',
   admin: 'var(--color-accent-danger)',
@@ -87,3 +88,4 @@ export const PhilosophyIcon = wrap(Compass, 'philosophy');
 export { default as Medal } from './Medal';
 export { FlagEN, FlagBG, FlagES } from './Flags';
 export const CertificateIcon = wrap(BadgeCheck, 'certificates');
+export const ClassroomIcon = wrap(School, 'classrooms');

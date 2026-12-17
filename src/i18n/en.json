@@ -37,7 +37,7 @@
     },
     "about": {
       "title": "About EduChain — architecture, smart contracts, security",
-      "description": "8 production smart contracts on GembaBlockchain (OpenZeppelin v5, ERC-721A). Three-layer security model, 4-category tech stack, open-source MIT code. EduChain is designed for audit and fork."
+      "description": "9 production smart contracts on GembaBlockchain (OpenZeppelin v5, ERC-721A). Three-layer security model, 4-category tech stack, open-source MIT code. EduChain is designed for audit and fork."
     },
     "contact": {
       "title": "Contact — EduChain | Partnerships and EU grants",
@@ -78,6 +78,10 @@
     "verify": {
       "title": "Verify a certificate",
       "description": "Check whether an EduChain certificate is valid, by its serial number. The check reads the status straight from GembaBlockchain."
+    },
+    "classrooms": {
+      "title": "Classrooms — EduChain | A ranking for your class",
+      "description": "An educator groups learners’ wallets into a classroom with a six-digit number, and the class gets its own ranking next to the global one. The same points from GembaBlockchain, no names on-chain."
     }
   },
   "nav": {
@@ -99,7 +103,8 @@
     "demo": "Demo",
     "philosophy": "Philosophy",
     "certificates": "Certificates",
-    "more": "More"
+    "more": "More",
+    "classrooms": "Classrooms"
   },
   "footer": {
     "tagline": "by GEMBA IT",
@@ -165,7 +170,7 @@
       },
       "verified": {
         "title": "Verified contracts",
-        "body": "All 8 smart contracts are verified on GembaScan. Every function is publicly inspectable."
+        "body": "All 9 smart contracts are verified on GembaScan. Every function is publicly inspectable."
       },
       "financial": {
         "title": "Not a financial product",
@@ -204,7 +209,7 @@
       },
       "leaderboard": {
         "title": "Track progress",
-        "body": "A live on-chain leaderboard with a points system, ranks and gamification — healthy competition in the classroom."
+        "body": "A live on-chain leaderboard with a points system, ranks and gamification — healthy competition in the classroom. A separate ranking for every classroom, too."
       }
     },
     "safety": {
@@ -256,7 +261,7 @@
       "teachersBody": "Learn how to teach Web3 in a safe environment — a Web3 educator certification is planned.",
       "teachersCta": "See for teachers",
       "exploreTitle": "Want to see the platform?",
-      "exploreBody": "Explore the technical architecture, the 8 smart contracts and how everything works live.",
+      "exploreBody": "Explore the technical architecture, the 9 smart contracts and how everything works live.",
       "exploreCta": "About EduChain"
     }
   },
@@ -270,7 +275,7 @@
     },
     "overview": {
       "title": "Overview",
-      "p1": "EduChain is a safe Web3 sandbox built on the GembaBlockchain testnet. The platform is composed of 8 interconnected smart contracts covering access control, digital assets, peer-to-peer trading, leaderboards and test GMB distribution.",
+      "p1": "EduChain is a safe Web3 sandbox built on the GembaBlockchain testnet. The platform is composed of 9 interconnected smart contracts covering access control, digital assets, peer-to-peer trading, leaderboards and test GMB distribution.",
       "p2": "All contracts are written in Solidity 0.8.28, compiled against the Cancun EVM, and use audited primitives from OpenZeppelin v5. Every contract is publicly verified on GembaScan and the source code can be reviewed line by line.",
       "p3": "The frontend is a React 19 + TypeScript application with Tailwind v4, hosted on Hetzner with a Cloudflare CDN. Blockchain interaction is via wagmi + viem + ethers."
     },
@@ -304,7 +309,7 @@
       }
     },
     "contracts": {
-      "title": "Eight smart contracts",
+      "title": "Nine smart contracts",
       "subtitle": "Each contract has a clear responsibility and publicly verifiable source code.",
       "whitelist": {
         "title": "Whitelist",
@@ -340,6 +345,16 @@
         "title": "ETHFaucet",
         "role": "Test GMB distributor",
         "body": "Dispenses a fixed amount of GMB to whitelisted users at intervals. Cooldown is enforced in seconds. Contract-level caps prevent configuration errors: the amount cannot exceed 1 GMB and the cooldown cannot exceed a week."
+      },
+      "certificates": {
+        "title": "CertificateRegistry",
+        "role": "Course certificates",
+        "body": "A non-transferable token for every certificate issued, plus a public registry anyone can check. Only a hash of the contents, the date and the score are stored on-chain — no personal data."
+      },
+      "classrooms": {
+        "title": "ClassroomRegistry",
+        "role": "Classrooms",
+        "body": "An educator creates a classroom — the contract gives it a random six-digit number — and adds the learners’ wallets. Points are not computed again: the classroom ranking is read from TrackingContract with the same formula. No names, no value held; a learner can leave on their own."
       },
       "viewOnEtherscan": "View on GembaScan"
     },
@@ -403,7 +418,7 @@
       },
       "verification": {
         "title": "Verification on GembaScan",
-        "body": "The source code of all 8 contracts is publicly visible directly in the block explorer. You do not have to trust us — you can verify for yourself."
+        "body": "The source code of all 9 contracts is publicly visible directly in the block explorer. You do not have to trust us — you can verify for yourself."
       },
       "githubCta": "Open on GitHub"
     },
@@ -791,7 +806,8 @@
       "marketplace": "P2P marketplace for tokens and NFTs between whitelisted users.",
       "trackingContract": "Leaderboard, points and tier tracking for all users.",
       "ethFaucet": "Dispenses 0.05 GMB every 24h to whitelisted users.",
-      "certificateRegistry": "Course certificates: soulbound tokens plus a public registry. Only a hash is stored on-chain."
+      "certificateRegistry": "Course certificates: soulbound tokens plus a public registry. Only a hash is stored on-chain.",
+      "classroomRegistry": "Classrooms: six-digit numbered groups of learner wallets. The ranking is read from TrackingContract."
     },
     "cat": {
       "roles": "Roles & access",
@@ -1149,7 +1165,7 @@
       },
       "monitoring": {
         "title": "Live leaderboard",
-        "body": "You see every student's progress in a live on-chain leaderboard. You can easily spot who needs extra help and who is ready for harder tasks."
+        "body": "You see every student's progress in a live on-chain leaderboard. You can easily spot who needs extra help and who is ready for harder tasks. With classrooms, each class also gets its own ranking next to the global one."
       },
       "materials": {
         "title": "Ready-made materials",
@@ -1237,7 +1253,7 @@
       },
       "verified": {
         "title": "Verified on GembaScan",
-        "body": "All eight smart contracts are verified on GembaScan. Students, teachers, auditors and evaluators can read the exact code that runs on-chain — no trusted frontend required. Full public transparency."
+        "body": "All nine smart contracts are verified on GembaScan. Students, teachers, auditors and evaluators can read the exact code that runs on-chain — no trusted frontend required. Full public transparency."
       },
       "modernStack": {
         "title": "Modern frontend stack",
@@ -1256,7 +1272,7 @@
       "phase0": {
         "label": "Phase 0 — Ready infrastructure",
         "period": "Completed in 2026",
-        "body": "The platform is deployed and working. 8 verified smart contracts on GembaBlockchain. A 16-hour curriculum translated into Bulgarian. A web application in three languages. A GitHub repository open under the MIT licence. Initial conversations with a Bulgarian school."
+        "body": "The platform is deployed and working. 9 verified smart contracts on GembaBlockchain. A 16-hour curriculum translated into Bulgarian. A web application in three languages. A GitHub repository open under the MIT licence. Initial conversations with a Bulgarian school."
       },
       "phase1": {
         "label": "Phase 1 — Pilot year",
@@ -1321,7 +1337,7 @@
       "browserTitle": "Your browser",
       "browserBody": "Your browser stores locally (in localStorage) your language preference, theme (light/dark) and the wagmi session for the active wallet. This information is not sent to us — it lives only in your browser and is deleted when you clear site data.",
       "blockchainTitle": "Blockchain transactions",
-      "blockchainBody": "Every transaction you make (test-GMB claim, token purchase, NFT minting, trading) is recorded publicly on the GembaBlockchain testnet blockchain. This is inherent to the technology — not an EduChain choice. Blockchain records are public and irreversible by design.",
+      "blockchainBody": "Every transaction you make (test-GMB claim, token purchase, NFT minting, trading) is recorded publicly on the GembaBlockchain testnet blockchain. This is inherent to the technology — not an EduChain choice. Blockchain records are public and irreversible by design. If an educator adds your wallet to a classroom, the classroom number and your address are recorded publicly as well — no name; you can leave a classroom at any time.",
       "certificatesTitle": "Exam certificates (the only place with personal data)",
       "certificatesBody": "If you decide to sit the certificate exam, you enter three names, an e-mail, a position and an organisation. The names, the position and the organisation are printed on the certificate and shown on the public verification page — that is the point of a certificate: a third party has to be able to check it. The e-mail does two things: it confirms your address with a code, and it delivers the certificate as a PDF. After it has been sent, the e-mail is deleted and only a salted hash (HMAC) of it remains — enough to enforce the limit of 3 attempts a day, useless for reaching you. An attempt that produced no certificate is deleted in full after 30 days. An issued certificate is kept for 5 years, after which only the serial, the date and the score remain and the names are dropped. 🔑 NO personal data goes onto the blockchain: only a hash (keccak256) of the certificate's contents, the serial, the date and the score. The hash makes it possible to prove that a certificate you are shown is exactly the one that was issued, and makes it impossible to recover anything from it."
     },
@@ -1847,5 +1863,71 @@
     "full": "No more attributes",
     "badType": "Only PNG, JPEG or WebP",
     "needWallet": "Connect your wallet to pin to IPFS"
+  },
+  "classrooms": {
+    "title": "Classrooms",
+    "subtitle": "A ranking for your own class, next to the global leaderboard. Same points, same formula.",
+    "notDeployed": "Classrooms are not available yet.",
+    "notFound": "There is no classroom with this number.",
+    "privacy": "A classroom is only a number. No names are stored on the blockchain — only wallet addresses.",
+    "mine": "My classrooms",
+    "lookup": {
+      "label": "Classroom number",
+      "open": "Open"
+    },
+    "teacher": {
+      "title": "Classrooms I manage",
+      "create": "New classroom",
+      "none": "You have no classrooms yet. Create one — the contract gives it a six-digit number.",
+      "ownerNote": "As the owner you can moderate any classroom: open it by its number."
+    },
+    "room": {
+      "number": "Classroom",
+      "learners": "Learners",
+      "learnersShort": "learners",
+      "teacher": "Educator",
+      "status": "Status",
+      "archived": "Archived",
+      "active": "Active"
+    },
+    "leave": {
+      "button": "Leave classroom",
+      "confirm": "Leave this classroom? Only the educator can add you back."
+    },
+    "ranking": {
+      "title": "Classroom ranking",
+      "empty": "No learners in this classroom yet.",
+      "global": "Global",
+      "inactive": "not whitelisted"
+    },
+    "manage": {
+      "title": "Manage this classroom",
+      "addLabel": "Learners’ wallet addresses — one per line, or separated by commas or spaces",
+      "add": "Add to classroom",
+      "invalid": "Not wallet addresses (ignored)",
+      "addNote": "Only whitelisted learners are added; others are skipped. At most 200 learners per classroom, up to 100 per transaction.",
+      "removeSelected": "Remove selected",
+      "select": "Select",
+      "archive": "Archive classroom",
+      "unarchive": "Reopen classroom",
+      "transferLabel": "Hand over to another educator (their wallet address)",
+      "transfer": "Hand over"
+    },
+    "tx": {
+      "creating": "Creating the classroom…",
+      "created": "Classroom created",
+      "adding": "Adding learners…",
+      "added": "Learners added",
+      "removing": "Removing learners…",
+      "removed": "Learners removed",
+      "leaving": "Leaving the classroom…",
+      "left": "You left the classroom",
+      "archiving": "Archiving…",
+      "archivedDone": "Classroom archived",
+      "unarchiving": "Reopening…",
+      "unarchived": "Classroom reopened",
+      "transferring": "Handing the classroom over…",
+      "transferred": "Classroom handed over"
+    }
   }
 }

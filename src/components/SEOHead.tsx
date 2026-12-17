@@ -19,7 +19,7 @@ const NOINDEX_RE = /^\/(?:(?:en|bg|es)\/)?(?:admin(?:\/|$)|verify\/[^/]+)/;
 const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1';
 const ROBOTS_NOINDEX = 'noindex, nofollow';
 const LOCALE: Record<string, string> = { en: 'en_US', bg: 'bg_BG', es: 'es_ES' };
-const KNOWN_SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'rankings', 'about', 'contact', 'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'] as const;
+const KNOWN_SECTIONS = ['home', 'gallery', 'marketplace', 'shop', 'faucet', 'leaderboard', 'classrooms', 'rankings', 'about', 'contact', 'partnership', 'teachers', 'curriculum', 'demo', 'privacy', 'terms', 'philosophy', 'certificates', 'verify'] as const;
 
 type SEOHeadProps = {
   title?: string;

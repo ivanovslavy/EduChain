@@ -16,6 +16,8 @@ import {
   MarketplaceIcon,
   TrackingIcon,
   FaucetIcon,
+  CertificateIcon,
+  ClassroomIcon,
   type IconProps,
 } from '../components/icons';
 import {
@@ -47,6 +49,11 @@ const CONTRACTS: ContractRow[] = [
   { key: 'marketplace',       Icon: MarketplaceIcon,   address: addresses.marketplace },
   { key: 'tracking',          Icon: TrackingIcon,      address: addresses.trackingContract },
   { key: 'faucet',            Icon: FaucetIcon,        address: addresses.ethFaucet },
+  { key: 'certificates',      Icon: CertificateIcon,   address: addresses.certificateRegistry },
+  // 2026-12-17 — classrooms. Optional until the registry address is in addresses.json.
+  ...((addresses as Record<string, string>).classroomRegistry
+    ? [{ key: 'classrooms', Icon: ClassroomIcon, address: (addresses as Record<string, string>).classroomRegistry }]
+    : []),
 ];
 
 const GITHUB_URL = 'https://github.com/ivanovslavy/EduChain';
@@ -177,14 +184,14 @@ export default function About() {
         </div>
       </section>
 
-      {/* SMART CONTRACTS — 8 deployed */}
+      {/* SMART CONTRACTS — 9 deployed */}
       <section className="mb-16 animate-fade-up delay-200">
         <div className="mb-8 text-center">
           <h2
             className="font-display text-2xl md:text-3xl font-semibold mb-3"
             style={{ color: 'var(--text-primary)' }}
           >
-            {t('about.contracts.title', 'Eight smart contracts')}
+            {t('about.contracts.title', 'Nine smart contracts')}
           </h2>
           <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
             {t('about.contracts.subtitle', '')}

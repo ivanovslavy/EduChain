@@ -15,6 +15,7 @@ import Marketplace from './pages/Marketplace';
 import TokenShop from './pages/TokenShop';
 import Faucet from './pages/Faucet';
 import Leaderboard from './pages/Leaderboard';
+import Classrooms from './pages/Classrooms';
 import Rankings from './pages/Rankings';
 import AdminPanel from './pages/AdminPanel';
 import Certificates from './certificates/Certificates';
@@ -78,6 +79,7 @@ export default function App() {
         <Route path="shop" element={<TokenShop />} />
         <Route path="faucet" element={<Faucet />} />
         <Route path="leaderboard" element={<Leaderboard />} />
+        <Route path="classrooms" element={<Classrooms />} />
         <Route path="rankings" element={<Rankings />} />
         {/* Certificates: the exam sits behind a connected wallet (PageGate inside the page);
             /verify is deliberately PUBLIC — anybody must be able to check a certificate. */}

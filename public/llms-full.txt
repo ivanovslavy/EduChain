@@ -7,7 +7,7 @@ This document is a deep reference for AI agents, answer engines, and search craw
 ## Table of Contents
 
 1. Platform overview
-2. Pages (all eighteen public)
+2. Pages (all nineteen public)
 3. Smart contract architecture
 4. Scoring system
 5. Rate limits & safety features
@@ -36,7 +36,7 @@ The platform holds nothing on a student's behalf: their test wallet and its keys
 The landing page. Framed as a safety-first Web3 education platform for European educational institutions (schools, universities, VET colleges, community organisations, ministries), teachers and learners (ages 12+). The page is structured in eight sections:
 
 1. **Hero** — headline "Where students understand blockchain before it understands them" with two CTAs: explore the platform, and the schools/teachers audience pathway.
-2. **Live stats bar** — four on-chain numbers read directly from GembaBlockchain contracts: registered users (TrackingContract.getEcosystemStats), NFTs minted (GameNFTPredefined.getSalesStats + GameNFTCustom.totalSupply), GAME tokens in circulation (GameToken.totalSupply), and the static number 8 (source-verified smart contracts).
+2. **Live stats bar** — four on-chain numbers read directly from GembaBlockchain contracts: registered users (TrackingContract.getEcosystemStats), NFTs minted (GameNFTPredefined.getSalesStats + GameNFTCustom.totalSupply), GAME tokens in circulation (GameToken.totalSupply), and the static number 9 (source-verified smart contracts).
 3. **What is EduChain** — two paragraphs on GEMBA IT as the builder and GembaBlockchain testnet as the deployment target (no financial risk).
 4. **What students do** — four clickable feature cards (shop, gallery, marketplace, leaderboard) linking to the respective pages.
 5. **Safe by design** — four pillars: testnet-only (no monetary value), whitelist access (teacher-approved), built-in daily transaction limits, and no personal-data collection for user profiles (the self-service exam certificate is the one exception, with a stated retention period).
@@ -70,6 +70,10 @@ Time-gated testnet faucet. Any whitelisted user can claim 0.05 testnet GMB once 
 ### Leaderboard — /en/leaderboard
 
 Ranked list of the top wallets by on-chain points, computed live from GembaBlockchain state. The contract TrackingContract.getLeaderboard() returns the list — no off-chain database is involved. Displays each wallet's GAME balance, Predefined NFT count, Custom NFT count, and total points. Designed for classroom display and end-of-session reveal.
+
+### Classrooms — /en/classrooms
+
+A ranking for one class next to the global leaderboard. An educator creates a classroom — ClassroomRegistry picks a six-digit number — and pastes learners' wallet addresses (one per line or comma-separated; invalid ones are ignored, non-whitelisted ones are skipped by the contract). Everyone can open a classroom by its number; each row shows the classroom rank, the points (from TrackingContract.getEntriesBatch, same formula as the global leaderboard) and the global rank. Learners see their classrooms under "My classrooms" and can leave on their own; the educator can remove learners, archive, reopen, or hand the classroom over to another educator. A classroom has no name — only a number and wallet addresses are on-chain.
 
 ### Full Rankings — /en/rankings
 
@@ -148,7 +152,7 @@ Terms of use clarifying that EduChain is an educational tool and not a financial
 
 ## 3. Smart contract architecture
 
-Eight contracts are deployed on GembaBlockchain testnet. They interact as follows:
+Nine contracts are deployed on GembaBlockchain testnet. They interact as follows:
 
 ### Whitelist
 The root of access control. Every other contract consults Whitelist before allowing privileged actions (faucet claim, shop purchase, marketplace listing). Teachers and program administrators add wallets to this list. Without whitelist approval, a visitor can browse the site but cannot transact.
@@ -182,6 +186,9 @@ Time-gated testnet GMB dispenser. Whitelisted users call claim() and receive 0.0
 
 ### CertificateRegistry (ERC-721, soulbound)
 The course-certificate registry, live since 31 October 2026 at `0x88f09c990E75958A84c4920a6AA03587Aa2DBdF4`. Someone who passes the 20-question exam at 80 % or above receives a non-transferable ERC-721 — transfers and approvals revert, so the credential stays at the address it was issued to. Only a keccak256 hash of the certificate's printed contents goes on-chain, alongside the serial, the course id, the issue date and the score; no personal data ever reaches the chain. Two keys are deliberately separated: a hot `issuer` on the EduChain server that may do nothing but call `issue()`, and a cold `owner` kept off the server that may `revoke()` and `reinstate()`. Anyone can check a serial through the public verifier at `/{lang}/verify/{serial}` or by reading `isValid(tokenId)` on GembaScan.
+
+### ClassroomRegistry
+Classrooms, live since 17 December 2026 at `0xF86114076D484dF06AC6c6A2e21342F5941F4e2E`. An educator (a Whitelist admin who is not blacklisted) creates a classroom; the contract chooses a pseudo-random six-digit number (100000–999999) that is never reused. The educator adds learners' wallets — only currently whitelisted ones are accepted, at most 200 per classroom, 100 per transaction — and can remove them, archive the classroom, or hand it to another educator. A learner can always leave on their own. The contract stores only addresses, the number, a timestamp and an archived flag: no names, no free text, no value. It computes no points: the classroom ranking on /classrooms reads TrackingContract.getEntriesBatch(members), so it uses exactly the global formula. None of the other eight contracts changed.
 
 ---
 
