@@ -173,7 +173,7 @@ export default function Philosophy() {
             <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               {t(
                 'philosophy.publicGood.nonExtractive.body',
-                'GEMBA EOOD operates as project steward, not rent-seeker. All funding goes directly into development, training, and ecosystem growth — never to dividends or expansion outside the mission.'
+                'GEMBA LTD operates as project steward, not rent-seeker. All funding goes directly into development, training, and ecosystem growth — never to dividends or expansion outside the mission.'
               )}
             </p>
           </div>
@@ -368,7 +368,7 @@ export default function Philosophy() {
               <p>
                 {t(
                   'philosophy.sustainability.body1',
-                  'EduChain is designed so that no single source of funding or organisation is a single point of failure. If GEMBA EOOD steps back, the project continues — the open code and learning materials allow any organisation to take on stewardship.'
+                  'EduChain is designed so that no single source of funding or organisation is a single point of failure. If GEMBA LTD steps back, the project continues — the open code and learning materials allow any organisation to take on stewardship.'
                 )}
               </p>
               <p>

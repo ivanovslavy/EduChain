@@ -213,7 +213,7 @@ export default function Privacy() {
           <div className="card" style={{ padding: '20px' }}>
             <div className="space-y-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
               <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                {t('privacy.section10.company', 'GEMBA EOOD')}
+                {t('privacy.section10.company', 'GEMBA LTD')}
               </div>
               <div>{t('privacy.section10.eik', 'EIK: 208656371')}</div>
               <div>{t('privacy.section10.city', 'Varna, Bulgaria')}</div>

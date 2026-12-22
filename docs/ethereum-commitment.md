@@ -12,6 +12,6 @@ EduChain is not a commercial product seeking customers. It is a community resour
 
 **Built for the public.** The platform is designed for adoption by public institutions — ministries, universities, regional authorities — with GDPR-compliant architecture, a multilingual user interface, and alignment with EU digital education priorities. It is equally usable by private schools, non-profits, and any educator who wants to teach Ethereum seriously.
 
-**Long-term stewardship.** GEMBA EOOD, the company that built EduChain, commits to technical stewardship of the platform. A transition plan to a non-profit foundation, university consortium, or Ethereum-ecosystem organisation is actively developed, ensuring the project outlives any single organisation's involvement.
+**Long-term stewardship.** GEMBA LTD, the company that built EduChain, commits to technical stewardship of the platform. A transition plan to a non-profit foundation, university consortium, or Ethereum-ecosystem organisation is actively developed, ensuring the project outlives any single organisation's involvement.
 
 ---

@@ -159,7 +159,7 @@
       "ctaSecondary": "For schools and teachers"
     },
     "mission": {
-      "body": "A non-commercial initiative by GEMBA IT — a technology studio based in Varna, Bulgaria. EduChain exists solely for educational purposes — with no commercial product, no fees, and no financial instruments. Development and operating costs are covered entirely by GEMBA EOOD, public programmes, and European education funding. Our only goal is to educate the next generation of European students and citizens about Web3 and EVM blockchain."
+      "body": "A non-commercial initiative by GEMBA IT — a technology studio based in Varna, Bulgaria. EduChain exists solely for educational purposes — with no commercial product, no fees, and no financial instruments. Development and operating costs are covered entirely by GEMBA LTD, public programmes, and European education funding. Our only goal is to educate the next generation of European students and citizens about Web3 and EVM blockchain."
     },
     "trust": {
       "title": "Open and transparent",
@@ -1237,7 +1237,7 @@
       },
       "nonExtractive": {
         "title": "Non-extractive design",
-        "body": "GEMBA EOOD operates as project steward, not rent-seeker. All funding goes directly into development, training and ecosystem growth — never to dividends or expansion outside the mission."
+        "body": "GEMBA LTD operates as project steward, not rent-seeker. All funding goes directly into development, training and ecosystem growth — never to dividends or expansion outside the mission."
       }
     },
     "canonical": {
@@ -1292,7 +1292,7 @@
     },
     "sustainability": {
       "title": "Sustainability beyond any single funder",
-      "body1": "EduChain is designed so that no single source of funding or organisation is a single point of failure. If GEMBA EOOD steps back, the project continues — the open code and learning materials allow any organisation to take on stewardship.",
+      "body1": "EduChain is designed so that no single source of funding or organisation is a single point of failure. If GEMBA LTD steps back, the project continues — the open code and learning materials allow any organisation to take on stewardship.",
       "body2": "Funding is non-dilutive — grants from European programmes, public-goods funding, institutional partnerships. No token sale, no equity investors, no pressure for a commercial pivot.",
       "body3": "The long-term vision is a network of institutions — schools, universities, ministries, community organisations — mutually supporting Web3 education in Europe. EduChain is just one instrument, not the centre of that network."
     },
@@ -1306,7 +1306,7 @@
   "privacy": {
     "hero": {
       "title": "Privacy Policy",
-      "lastUpdated": "Last updated: 31 October 2026",
+      "lastUpdated": "Last updated: 22 December 2026",
       "subtitle": "EduChain is designed not to require and not to collect personal data. There is one deliberate exception: a certificate carries a name, so certificate data is collected and kept for a stated period. This document describes exactly what happens to information — briefly, without templates and without evasions."
     },
     "summary": {
@@ -1315,7 +1315,7 @@
     },
     "section1": {
       "title": "1. Data controller",
-      "body": "In the cases in which we process personal data within the meaning of the GDPR (Regulation (EU) 2016/679), the controller is GEMBA EOOD (referred to here as “GEMBA IT”), a Bulgarian company with UIC 208656371, headquartered in Varna, Bulgaria. Contact for privacy questions: contacts@gembait.com."
+      "body": "In the cases in which we process personal data within the meaning of the GDPR (Regulation (EU) 2016/679), the controller is GEMBA LTD (referred to here as “GEMBA IT”), a Bulgarian company with UIC 208656371, headquartered in Varna, Bulgaria. Contact for privacy questions: contacts@gembait.com."
     },
     "section2": {
       "title": "2. What we do NOT collect",
@@ -1393,7 +1393,7 @@
     "section10": {
       "title": "10. Contact",
       "body": "For any questions about privacy:",
-      "company": "GEMBA EOOD",
+      "company": "GEMBA LTD",
       "eik": "UIC: 208656371",
       "city": "Varna, Bulgaria",
       "email": "Email: contacts@gembait.com"
@@ -1402,7 +1402,7 @@
   "terms": {
     "hero": {
       "title": "Terms of Use",
-      "lastUpdated": "Last updated: 31 October 2026",
+      "lastUpdated": "Last updated: 22 December 2026",
       "subtitle": "These terms govern access to and use of EduChain. By using the platform you confirm that you have read and accept these terms."
     },
     "summary": {
@@ -1411,7 +1411,7 @@
     },
     "section1": {
       "title": "1. What EduChain is",
-      "body": "EduChain is an educational tool developed by GEMBA EOOD (referred to here as “GEMBA IT”), intended for training students, learners and teachers in blockchain technology, smart contracts and digital assets. The platform runs entirely on the GembaBlockchain testnet — a test network with no real financial value."
+      "body": "EduChain is an educational tool developed by GEMBA LTD (referred to here as “GEMBA IT”), intended for training students, learners and teachers in blockchain technology, smart contracts and digital assets. The platform runs entirely on the GembaBlockchain testnet — a test network with no real financial value."
     },
     "section2": {
       "title": "2. What EduChain is NOT",
@@ -1441,7 +1441,7 @@
     },
     "section5": {
       "title": "5. Intellectual property",
-      "ours": "The smart-contract source code is published under the MIT licence and may be used freely. The learning materials are under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The “EduChain” name and visual identity (logo, design) remain the property of GEMBA EOOD.",
+      "ours": "The smart-contract source code is published under the MIT licence and may be used freely. The learning materials are under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The “EduChain” name and visual identity (logo, design) remain the property of GEMBA LTD.",
       "yours": "The content you publish (NFT images, metadata, messages) remains your property. By publishing it on the platform you grant us a non-exclusive, royalty-free licence to display it within the platform (marketplace, gallery, leaderboard). This licence terminates when you remove the content or your account — except for blockchain transactions, which are technically irreversible."
     },
     "section6": {
@@ -1482,7 +1482,7 @@
     "section11": {
       "title": "11. Contact",
       "body": "Questions, comments or enquiries about these terms:",
-      "company": "GEMBA EOOD",
+      "company": "GEMBA LTD",
       "eik": "UIC: 208656371",
       "city": "Varna, Bulgaria",
       "email": "Email: contacts@gembait.com"

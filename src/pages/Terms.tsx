@@ -252,7 +252,7 @@ export default function Terms() {
           <div className="card" style={{ padding: '20px' }}>
             <div className="space-y-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
               <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                {t('terms.section11.company', 'GEMBA EOOD')}
+                {t('terms.section11.company', 'GEMBA LTD')}
               </div>
               <div>{t('terms.section11.eik', 'EIK: 208656371')}</div>
               <div>{t('terms.section11.city', 'Varna, Bulgaria')}</div>

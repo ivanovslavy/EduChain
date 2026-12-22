@@ -159,7 +159,7 @@
       "ctaSecondary": "Para centros y docentes"
     },
     "mission": {
-      "body": "Una iniciativa no comercial de GEMBA IT — un estudio tecnológico con sede en Varna, Bulgaria. EduChain existe únicamente con fines educativos — sin producto comercial, sin tarifas y sin instrumentos financieros. Los costes de desarrollo y operación son cubiertos íntegramente por GEMBA EOOD, programas públicos y financiación europea para la educación. Nuestro único objetivo es educar a la próxima generación de estudiantes y ciudadanos europeos sobre Web3 y la blockchain EVM."
+      "body": "Una iniciativa no comercial de GEMBA IT — un estudio tecnológico con sede en Varna, Bulgaria. EduChain existe únicamente con fines educativos — sin producto comercial, sin tarifas y sin instrumentos financieros. Los costes de desarrollo y operación son cubiertos íntegramente por GEMBA LTD, programas públicos y financiación europea para la educación. Nuestro único objetivo es educar a la próxima generación de estudiantes y ciudadanos europeos sobre Web3 y la blockchain EVM."
     },
     "trust": {
       "title": "Abierto y transparente",
@@ -1237,7 +1237,7 @@
       },
       "nonExtractive": {
         "title": "Diseño no extractivo",
-        "body": "GEMBA EOOD opera como custodio del proyecto, no como buscador de rentas. Toda la financiación va directamente a desarrollo, formación y crecimiento del ecosistema — nunca a dividendos ni a expansión fuera de la misión."
+        "body": "GEMBA LTD opera como custodio del proyecto, no como buscador de rentas. Toda la financiación va directamente a desarrollo, formación y crecimiento del ecosistema — nunca a dividendos ni a expansión fuera de la misión."
       }
     },
     "canonical": {
@@ -1292,7 +1292,7 @@
     },
     "sustainability": {
       "title": "Sostenibilidad más allá de un único financiador",
-      "body1": "EduChain está diseñada para que ninguna fuente de financiación ni organización sea un único punto de fallo. Si GEMBA EOOD se retira, el proyecto continúa — el código abierto y los materiales formativos permiten a cualquier organización asumir la custodia.",
+      "body1": "EduChain está diseñada para que ninguna fuente de financiación ni organización sea un único punto de fallo. Si GEMBA LTD se retira, el proyecto continúa — el código abierto y los materiales formativos permiten a cualquier organización asumir la custodia.",
       "body2": "La financiación es no dilutiva — subvenciones de programas europeos, financiación de bienes comunes, alianzas institucionales. Sin venta de token, sin inversores de capital, sin presión para un giro comercial.",
       "body3": "La visión a largo plazo es una red de instituciones — centros educativos, universidades, ministerios, organizaciones comunitarias — que se apoyan mutuamente en la educación Web3 en Europa. EduChain es solo una herramienta más, no el centro de esa red."
     },
@@ -1306,7 +1306,7 @@
   "privacy": {
     "hero": {
       "title": "Política de privacidad",
-      "lastUpdated": "Última actualización: 31 de octubre de 2026",
+      "lastUpdated": "Última actualización: 22 de diciembre de 2026",
       "subtitle": "EduChain está diseñada para no exigir ni recopilar datos personales. Hay una excepción deliberada: un certificado lleva un nombre, por lo que los datos de los certificados se recopilan y se conservan durante un plazo determinado. Este documento describe exactamente qué ocurre con la información: de forma breve, sin plantillas y sin rodeos."
     },
     "summary": {
@@ -1315,7 +1315,7 @@
     },
     "section1": {
       "title": "1. Responsable del tratamiento",
-      "body": "En los casos en los que tratamos datos personales en el sentido del RGPD (Reglamento (UE) 2016/679), el responsable es GEMBA EOOD (denominada aquí «GEMBA IT»), sociedad búlgara con EIK 208656371, con sede en Varna, Bulgaria. Contacto para cuestiones de privacidad: contacts@gembait.com."
+      "body": "En los casos en los que tratamos datos personales en el sentido del RGPD (Reglamento (UE) 2016/679), el responsable es GEMBA LTD (denominada aquí «GEMBA IT»), sociedad búlgara con EIK 208656371, con sede en Varna, Bulgaria. Contacto para cuestiones de privacidad: contacts@gembait.com."
     },
     "section2": {
       "title": "2. Qué NO recopilamos",
@@ -1393,7 +1393,7 @@
     "section10": {
       "title": "10. Contacto",
       "body": "Para cualquier cuestión sobre privacidad:",
-      "company": "GEMBA EOOD",
+      "company": "GEMBA LTD",
       "eik": "EIK: 208656371",
       "city": "Varna, Bulgaria",
       "email": "Correo: contacts@gembait.com"
@@ -1402,7 +1402,7 @@
   "terms": {
     "hero": {
       "title": "Condiciones de uso",
-      "lastUpdated": "Última actualización: 31 de octubre de 2026",
+      "lastUpdated": "Última actualización: 22 de diciembre de 2026",
       "subtitle": "Estas condiciones regulan el acceso y el uso de EduChain. Al usar la plataforma confirmas que las has leído y las aceptas."
     },
     "summary": {
@@ -1411,7 +1411,7 @@
     },
     "section1": {
       "title": "1. Qué es EduChain",
-      "body": "EduChain es una herramienta educativa desarrollada por GEMBA EOOD (denominada aquí «GEMBA IT»), destinada a la formación de alumnado, estudiantes y profesorado en tecnología blockchain, smart contracts y activos digitales. La plataforma funciona íntegramente sobre la testnet GembaBlockchain — una red de pruebas sin valor financiero real."
+      "body": "EduChain es una herramienta educativa desarrollada por GEMBA LTD (denominada aquí «GEMBA IT»), destinada a la formación de alumnado, estudiantes y profesorado en tecnología blockchain, smart contracts y activos digitales. La plataforma funciona íntegramente sobre la testnet GembaBlockchain — una red de pruebas sin valor financiero real."
     },
     "section2": {
       "title": "2. Qué NO es EduChain",
@@ -1441,7 +1441,7 @@
     },
     "section5": {
       "title": "5. Propiedad intelectual",
-      "ours": "El código fuente de los smart contracts se publica bajo licencia MIT y puede usarse libremente. Los materiales formativos están bajo Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). El nombre «EduChain» y la identidad visual (logotipo, diseño) siguen siendo propiedad de GEMBA EOOD.",
+      "ours": "El código fuente de los smart contracts se publica bajo licencia MIT y puede usarse libremente. Los materiales formativos están bajo Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). El nombre «EduChain» y la identidad visual (logotipo, diseño) siguen siendo propiedad de GEMBA LTD.",
       "yours": "El contenido que publicas (imágenes NFT, metadatos, mensajes) sigue siendo de tu propiedad. Al publicarlo en la plataforma nos concedes una licencia no exclusiva y gratuita para mostrarlo dentro de la plataforma (mercado, galería, clasificación). Esta licencia termina cuando retiras el contenido o tu cuenta — salvo en el caso de las transacciones blockchain, que son técnicamente irreversibles."
     },
     "section6": {
@@ -1482,7 +1482,7 @@
     "section11": {
       "title": "11. Contacto",
       "body": "Preguntas, comentarios o consultas sobre estas condiciones:",
-      "company": "GEMBA EOOD",
+      "company": "GEMBA LTD",
       "eik": "EIK: 208656371",
       "city": "Varna, Bulgaria",
       "email": "Correo: contacts@gembait.com"

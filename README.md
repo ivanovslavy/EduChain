@@ -115,7 +115,7 @@ Two small Node processes sit behind the same Apache vhost, both bound to localho
 
 **What is indexed.** Only the URLs in `public/sitemap.xml`. The admin panel (`/<lang>/admin`) and a single certificate (`/<lang>/verify/<serial>`, a person's name and score) answer 200 but carry `noindex, nofollow` both as `<meta name="robots">` and as an `X-Robots-Tag` header (`NOINDEX_RE` in `static-server.cjs`, mirrored in `SEOHead.tsx`). They are deliberately **not** `Disallow`ed in `robots.txt`: a disallowed URL is never fetched, so Google would never see the noindex. Aliases are not pages: `/<lang>/ethereum-foundation` (the old address of `/philosophy`) and `/<lang>/home` answer 301, and any deeper path except `verify/<serial>` is a 404. `npm run og:check` fails the build if any of this regresses.
 
-**Brand / publisher (05.12.2026).** EduChain is a GEMBA IT product (hub: https://gembait.com). In `index.html` the company is the one canonical object used on every GEMBA IT product site — `{"@type":"Organization","@id":"https://gembait.com/#organization","name":"GEMBA IT","legalName":"GEMBA EOOD","url":"https://gembait.com"}` — as the `Organization` block, the `SoftwareApplication` `author` + `publisher`, the `WebSite` `publisher` and the `EducationalOrganization` `parentOrganization`; `alternateName` "Edu Chain" is in the data only (titles unchanged). The footer (`Footer.tsx`, key `footer.product` in en/bg/es) shows "A GEMBA IT product" / "Продукт на GEMBA IT" / "Un producto de GEMBA IT" linking to `https://gembait.com/<lang>/products`; products link only to the hub, never to each other. `public/llms.txt` / `llms-full.txt` say "by GEMBA IT (gembait.com)". All `lastmod` in `public/sitemap.xml` moved to 2026-12-05 because the footer and JSON-LD are on every page.
+**Brand / publisher (05.12.2026).** EduChain is a GEMBA IT product (hub: https://gembait.com). In `index.html` the company is the one canonical object used on every GEMBA IT product site — `{"@type":"Organization","@id":"https://gembait.com/#organization","name":"GEMBA IT","legalName":"GEMBA LTD","url":"https://gembait.com"}` — as the `Organization` block, the `SoftwareApplication` `author` + `publisher`, the `WebSite` `publisher` and the `EducationalOrganization` `parentOrganization`; `alternateName` "Edu Chain" is in the data only (titles unchanged). The footer (`Footer.tsx`, key `footer.product` in en/bg/es) shows "A GEMBA IT product" / "Продукт на GEMBA IT" / "Un producto de GEMBA IT" linking to `https://gembait.com/<lang>/products`; products link only to the hub, never to each other. `public/llms.txt` / `llms-full.txt` say "by GEMBA IT (gembait.com)". All `lastmod` in `public/sitemap.xml` moved to 2026-12-05 because the footer and JSON-LD are on every page.
 
 **The API** (`server/index.cjs`, port 3088) is deliberately tiny: a contact form (Turnstile + rate limit, forwarded by SMTP, stored nowhere), an IPFS pinning endpoint, and the certificates module.
 
@@ -258,7 +258,7 @@ The seven core contracts deploy in dependency order, wire themselves together, f
 
 ## Contact
 
-GEMBA EOOD is a Bulgarian technology company (VAT BG208656371) based in Varna. For partnership inquiries, pilot programme applications, grant collaboration, ecosystem contributions, or technical questions:
+GEMBA LTD is a Bulgarian technology company (VAT BG208656371) based in Varna. For partnership inquiries, pilot programme applications, grant collaboration, ecosystem contributions, or technical questions:
 
 - Primary contact: [contacts@gembait.com](mailto:contacts@gembait.com)
 - Website: [gembait.com](https://gembait.com)
@@ -272,7 +272,7 @@ Inquiries from ecosystem partners, EU institutions, national ministries, regiona
 
 ## License
 
-The smart contract source code in this repository is released under the [MIT License](LICENSE). Educational curriculum materials are released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). The EduChain name and visual identity remain the property of GEMBA EOOD.
+The smart contract source code in this repository is released under the [MIT License](LICENSE). Educational curriculum materials are released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). The EduChain name and visual identity remain the property of GEMBA LTD.
 
 ---
 

@@ -101,7 +101,7 @@ export default function Home() {
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             {t(
               'home.mission.body',
-              'A non-commercial initiative by GEMBA IT — a technology studio based in Varna, Bulgaria. EduChain is built solely for educational purposes, with no commercial product, no fees, and no financial instruments. Operating costs are covered entirely by GEMBA EOOD, public programmes, and European education funding. Our only goal is to educate the next generation of European students and citizens about Web3 and EVM blockchain.'
+              'A non-commercial initiative by GEMBA IT — a technology studio based in Varna, Bulgaria. EduChain is built solely for educational purposes, with no commercial product, no fees, and no financial instruments. Operating costs are covered entirely by GEMBA LTD, public programmes, and European education funding. Our only goal is to educate the next generation of European students and citizens about Web3 and EVM blockchain.'
             )}
           </p>
         </div>

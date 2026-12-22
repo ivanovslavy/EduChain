@@ -10,7 +10,7 @@ EduChain fits the Ethereum Foundation's priorities for public goods, developer o
 
 **Ecosystem Support Program (ESP).** EduChain is a production-grade, source-verified contribution to the ecosystem that directly addresses Ethereum's long-term need for new users and builders. The project aligns with ESP's focus on tooling, education, and public goods that strengthen Ethereum at the protocol and community level.
 
-**Academic Grants Round.** The 16-hour curriculum, teacher-training programme, and research-instrument capabilities of the live leaderboard and on-chain event logs make EduChain a natural fit for EF's academic grants, whether pursued directly by universities or jointly with GEMBA EOOD.
+**Academic Grants Round.** The 16-hour curriculum, teacher-training programme, and research-instrument capabilities of the live leaderboard and on-chain event logs make EduChain a natural fit for EF's academic grants, whether pursued directly by universities or jointly with GEMBA LTD.
 
 **Public Goods funding.** EduChain is open-source, non-commercial, and built for adoption rather than extraction. It produces positive externalities — informed users, trained teachers, new developers — that accrue to the entire Ethereum ecosystem, not to any single operator.
 
@@ -34,6 +34,6 @@ EduChain is explicitly designed to satisfy the criteria of major European Union 
 
 ### Collaboration
 
-GEMBA EOOD will prepare, upon request, a tailored application package for any of the above programmes, including project plan, budget, impact assessment, sustainability plan, and consortium structure. Co-applications with universities, non-profits, ministries, and ecosystem partners are explicitly supported — EduChain is strongest when it is adopted widely, and the funding path that reflects that is the one we want to pursue.
+GEMBA LTD will prepare, upon request, a tailored application package for any of the above programmes, including project plan, budget, impact assessment, sustainability plan, and consortium structure. Co-applications with universities, non-profits, ministries, and ecosystem partners are explicitly supported — EduChain is strongest when it is adopted widely, and the funding path that reflects that is the one we want to pursue.
 
 ---

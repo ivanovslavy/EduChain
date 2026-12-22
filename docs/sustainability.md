@@ -10,7 +10,7 @@ EduChain is designed for long-term operation beyond initial funding cycles.
 
 **Financial sustainability.** No grant funding has been received to date. The intended model, once funding is in place, combines: voluntary contributions from institutions that deploy EduChain, in-kind contributions from the Ethereum developer community, and renewed grant cycles as the programme expands. EduChain is deliberately not structured as a revenue-seeking entity.
 
-**Governance sustainability.** GEMBA EOOD commits to technical stewardship of EduChain for the foreseeable future. A transition plan is actively developed for the project's long-term home, whether that be a non-profit foundation, a university consortium, or an Ethereum-ecosystem organisation.
+**Governance sustainability.** GEMBA LTD commits to technical stewardship of EduChain for the foreseeable future. A transition plan is actively developed for the project's long-term home, whether that be a non-profit foundation, a university consortium, or an Ethereum-ecosystem organisation.
 
 ### Giving Back to Ethereum
 
